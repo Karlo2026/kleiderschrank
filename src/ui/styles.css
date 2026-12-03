@@ -660,3 +660,153 @@ button {
 .part__note {
   color: var(--ink-soft);
 }
+
+/* Eintragen */
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--paper-dim);
+}
+
+.outfit__wear {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.tile__check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.tile[aria-pressed='true'] {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* Statistik und Verlauf */
+.chips--spaced {
+  margin-top: 12px;
+}
+
+.stats,
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.stat__thumb {
+  flex: none;
+  width: 56px;
+}
+
+.stat__thumb .thumb {
+  border-radius: 6px;
+}
+
+.stat__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.stat__title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stat__note {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.stat__count {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  min-width: 56px;
+}
+
+.stat__number {
+  font-family: ui-serif, 'New York', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.stat__unit {
+  font-size: 0.6875rem;
+  color: var(--ink-soft);
+}
+
+.history__item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.history__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.history__date {
+  margin: 0;
+  font-weight: 600;
+}
+
+.history__source {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.history__parts {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.history__part {
+  width: 56px;
+}
+
+.history__part .thumb {
+  border-radius: 6px;
+}
+
+.history__part--gone {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  font-size: 0.6875rem;
+  color: var(--ink-soft);
+}

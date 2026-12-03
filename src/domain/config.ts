@@ -44,6 +44,10 @@ export const DEFAULT_FORMALITY = 2 as const satisfies (typeof FORMALITY_LEVELS)[
 
 /** Woher ein Trage-Eintrag stammt: aus einem Vorschlag oder selbst zusammengestellt. */
 export const WEAR_SOURCES = ['suggestion', 'manual'] as const;
+export const WEAR_SOURCE_LABELS: Record<(typeof WEAR_SOURCES)[number], string> = {
+  suggestion: 'Vorschlag',
+  manual: 'Selbst zusammengestellt',
+};
 
 /** Kurze Beschreibung jeder Formalitätsstufe für die Auswahl. */
 export const FORMALITY_LABELS: Record<(typeof FORMALITY_LEVELS)[number], string> = {

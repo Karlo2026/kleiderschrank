@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { WearEntryInput } from '../domain/model.ts';
 import { db } from './db.ts';
 import { StorageError } from './errors.ts';
-import { createGarment } from './garments.ts';
+import { garmentStats } from '../domain/stats.ts';
+import { createGarment, deleteGarment, listGarments } from './garments.ts';
 import { resetDatabase, shirt } from './testData.ts';
 import { createWearEntry, deleteWearEntry, listWearEntries } from './wearEntries.ts';
 
@@ -75,5 +76,41 @@ describe('Trage-Einträge', () => {
     const error = await listWearEntries().catch((e: unknown) => e);
     expect((error as StorageError).kind).toBe('invalid-data');
     expect((error as StorageError).message).toContain('beschädigt');
+  });
+});
+
+describe('Statistik aus gespeicherten Einträgen', () => {
+  it('stimmt mit den Einträgen überein, auch nach Löschen von Eintrag und Teil', async () => {
+    const a = await createGarment(shirt);
+    const b = await createGarment({ ...shirt, category: 'shoes' });
+    const c = await createGarment({ ...shirt, category: 'bottom' });
+    const wear = (date: string, ids: string[]) =>
+      createWearEntry({ date, garmentIds: ids, source: 'manual' });
+    await wear('2026-12-01', [a.id, b.id]);
+    const second = await wear('2026-12-02', [a.id]);
+    await wear('2026-12-02', [a.id]);
+
+    const stats = async () =>
+      new Map(
+        garmentStats(await listGarments(), await listWearEntries(), '2026-12-03').map((stat) => [
+          stat.garment.id,
+          stat.summary,
+        ]),
+      );
+
+    let now = await stats();
+    expect(now.get(a.id)).toMatchObject({ count: 3, lastWorn: '2026-12-02', daysUnworn: 1 });
+    expect(now.get(b.id)).toMatchObject({ count: 1, lastWorn: '2026-12-01', daysUnworn: 2 });
+    expect(now.get(c.id)).toMatchObject({ count: 0, neverWorn: true });
+
+    await deleteWearEntry(second.id);
+    now = await stats();
+    expect(now.get(a.id)).toMatchObject({ count: 2, lastWorn: '2026-12-02' });
+
+    await deleteGarment(b.id);
+    now = await stats();
+    expect([...now.keys()].sort()).toEqual([a.id, c.id].sort());
+    expect(now.get(a.id)).toMatchObject({ count: 2 });
+    expect(await listWearEntries()).toHaveLength(2);
   });
 });

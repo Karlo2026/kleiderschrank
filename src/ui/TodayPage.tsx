@@ -1,55 +1,57 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CATEGORY_BY_ID, TEMPERATURES } from '../domain/config.ts';
 import { localDateOf } from '../domain/dates.ts';
-import type { OutfitPart, Temperature, WearEntry } from '../domain/model.ts';
+import type { Outfit, Temperature } from '../domain/model.ts';
 import { defaultTemperature, suggestOutfits } from '../domain/outfits.ts';
 import { getLastOccasionId, setLastOccasionId } from '../storage/settings.ts';
-import { listWearEntries } from '../storage/wearEntries.ts';
+import { createWearEntry, deleteWearEntry } from '../storage/wearEntries.ts';
 import { errorMessage } from './errorMessage.ts';
 import { GarmentThumb } from './GarmentThumb.tsx';
+import { ManualOutfit } from './ManualOutfit.tsx';
 import { useGarments } from './useGarments.ts';
 import { useOccasions } from './useOccasions.ts';
+import { useWearEntries } from './useWearEntries.ts';
+import { wornText } from './wornText.ts';
 
 function newSeed(): number {
   return Math.floor(Math.random() * 0x7fffffff);
 }
 
-/** Kurzer Satz dazu, wie lange ein Teil ungetragen ist – so sieht man, warum es vorgeschlagen wird. */
-function wornText({ summary }: OutfitPart): string {
-  if (summary.neverWorn) {
-    return 'Noch nie getragen';
-  }
-  if (summary.daysUnworn === 0) {
-    return 'Heute schon getragen';
-  }
-  if (summary.daysUnworn === 1) {
-    return 'Gestern getragen';
-  }
-  return `Seit ${String(summary.daysUnworn)} Tagen nicht getragen`;
+function outfitKey(outfit: Outfit): string {
+  return outfit.parts.map((part) => part.garment.id).join('+');
 }
 
-/** Heute: Anlass und Temperatur wählen, drei Vorschläge ansehen, neue Vorschläge holen. */
+/** Der zuletzt gemachte Eintrag dieser Sitzung, den „Rückgängig“ wieder löscht. */
+interface Notice {
+  entryId: string;
+  /** Der Vorschlag, aus dem der Eintrag stammt (nicht bei selbst zusammengestellten). */
+  key: string | undefined;
+  text: string;
+}
+
+/** Heute: Anlass und Temperatur wählen, drei Vorschläge ansehen, eintragen, neue Vorschläge holen. */
 export function TodayPage() {
   const { garments, error: garmentsError } = useGarments();
   const { occasions, error: occasionsError } = useOccasions();
-  const [entries, setEntries] = useState<WearEntry[]>();
-  const [lastOccasionId, setLastId] = useState<string | undefined>();
-  const [loadError, setLoadError] = useState<string>();
+  const { entries, error: entriesError, reload: reloadEntries } = useWearEntries();
+  const [lastOccasionId, setLastId] = useState<string>();
   const [occasionId, setOccasionId] = useState<string>();
   const [temperature, setTemperature] = useState<Temperature>(() =>
     defaultTemperature(new Date().getMonth() + 1),
   );
   const [seed, setSeed] = useState(newSeed);
   const [today] = useState(() => localDateOf(new Date()));
+  const [manual, setManual] = useState(false);
+  const [worn, setWorn] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState<Notice>();
+  const [actionError, setActionError] = useState<string>();
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    Promise.all([listWearEntries(), getLastOccasionId()])
-      .then(([loaded, lastId]) => {
-        setEntries(loaded);
-        setLastId(lastId);
-      })
+    getLastOccasionId()
+      .then(setLastId)
       .catch((caught: unknown) => {
-        setLoadError(errorMessage(caught));
+        setActionError(errorMessage(caught));
       });
   }, []);
 
@@ -64,16 +66,87 @@ export function TodayPage() {
     [garments, entries, occasion, temperature, today, seed],
   );
 
-  const error = garmentsError ?? occasionsError ?? loadError;
+  const error = actionError ?? garmentsError ?? occasionsError ?? entriesError;
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setActionError(undefined);
+    try {
+      await action();
+    } catch (caught) {
+      setActionError(errorMessage(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Lädt die Einträge neu, damit die nächsten Vorschläge das schon Getragene kennen. */
+  function refresh() {
+    setWorn({});
+    setNotice(undefined);
+    void reloadEntries();
+  }
+
+  if (manual) {
+    return (
+      <ManualOutfit
+        today={today}
+        onCancel={() => {
+          setManual(false);
+        }}
+        onSaved={(entry) => {
+          setManual(false);
+          setNotice({
+            entryId: entry.id,
+            key: undefined,
+            text: `Für heute eingetragen: ${String(entry.garmentIds.length)} Teile.`,
+          });
+        }}
+      />
+    );
+  }
 
   return (
     <section className="page">
-      <h1 className="page__title">Heute</h1>
+      <header className="bar">
+        <h1 className="page__title">Heute</h1>
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            setManual(true);
+          }}
+        >
+          Selbst wählen
+        </button>
+      </header>
 
       {error !== undefined && (
         <p className="note note--error" role="alert">
           {error}
         </p>
+      )}
+
+      {notice && (
+        <div className="notice" role="status">
+          <span>{notice.text}</span>
+          <button
+            type="button"
+            className="link"
+            disabled={busy}
+            onClick={() => {
+              void run(async () => {
+                await deleteWearEntry(notice.entryId);
+                setWorn((current) =>
+                  Object.fromEntries(Object.entries(current).filter(([key]) => key !== notice.key)),
+                );
+                setNotice(undefined);
+              });
+            }}
+          >
+            Rückgängig
+          </button>
+        </div>
       )}
 
       {occasions && occasion && (
@@ -87,6 +160,7 @@ export function TodayPage() {
                 aria-pressed={entry.id === occasion.id}
                 onClick={() => {
                   setOccasionId(entry.id);
+                  refresh();
                   void setLastOccasionId(entry.id);
                 }}
               >
@@ -103,6 +177,7 @@ export function TodayPage() {
                 aria-pressed={entry.id === temperature}
                 onClick={() => {
                   setTemperature(entry.id);
+                  refresh();
                 }}
               >
                 {entry.label}
@@ -119,24 +194,46 @@ export function TodayPage() {
       ))}
 
       <ol className="outfits">
-        {suggestions?.outfits.map((outfit, index) => (
-          <li key={outfit.parts.map((part) => part.garment.id).join('+')} className="outfit">
-            <h2 className="outfit__title">Vorschlag {index + 1}</h2>
-            <div className="outfit__parts">
-              {outfit.parts.map((part) => (
-                <figure key={part.garment.id} className="part">
-                  <GarmentThumb garment={part.garment} />
-                  <figcaption className="part__caption">
-                    <span className="part__category">
-                      {CATEGORY_BY_ID[part.garment.category].label}
-                    </span>
-                    <span className="part__note">{wornText(part)}</span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </li>
-        ))}
+        {suggestions?.outfits.map((outfit, index) => {
+          const key = outfitKey(outfit);
+          const entered = key in worn;
+          return (
+            <li key={key} className="outfit">
+              <h2 className="outfit__title">Vorschlag {index + 1}</h2>
+              <div className="outfit__parts">
+                {outfit.parts.map((part) => (
+                  <figure key={part.garment.id} className="part">
+                    <GarmentThumb garment={part.garment} />
+                    <figcaption className="part__caption">
+                      <span className="part__category">
+                        {CATEGORY_BY_ID[part.garment.category].label}
+                      </span>
+                      <span className="part__note">{wornText(part.summary)}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="button outfit__wear"
+                disabled={busy || entered}
+                onClick={() => {
+                  void run(async () => {
+                    const entry = await createWearEntry({
+                      date: today,
+                      garmentIds: outfit.parts.map((part) => part.garment.id),
+                      source: 'suggestion',
+                    });
+                    setWorn((current) => ({ ...current, [key]: entry.id }));
+                    setNotice({ entryId: entry.id, key, text: 'Für heute eingetragen.' });
+                  });
+                }}
+              >
+                {entered ? 'Eingetragen' : 'Das ziehe ich an'}
+              </button>
+            </li>
+          );
+        })}
       </ol>
 
       {suggestions && suggestions.outfits.length > 0 && (
@@ -145,6 +242,7 @@ export function TodayPage() {
             type="button"
             className="button button--primary"
             onClick={() => {
+              refresh();
               setSeed(newSeed());
             }}
           >

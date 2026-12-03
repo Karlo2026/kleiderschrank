@@ -79,15 +79,16 @@ export interface WearSummary {
   neverWorn: boolean;
 }
 
-/** Ein Teil in einem Vorschlag, mit dem, was zu seiner Auswahl beigetragen hat. */
-export interface OutfitPart {
+/** Ein Teil mit dem, was die Trage-Einträge über es sagen (für die Statistik). */
+export interface GarmentStat {
   garment: Garment;
   summary: WearSummary;
 }
 
 /** Ein bewerteter Vorschlag: Oberteil, Unterteil, Schuhe und gegebenenfalls ein Überzieher. */
 export interface Outfit {
-  parts: OutfitPart[];
+  /** Oberteil, Unterteil, Schuhe und gegebenenfalls Überzieher, mit Angaben zum Tragen. */
+  parts: GarmentStat[];
   score: number;
 }
 

@@ -1,16 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { requestPersistentStorage, type PersistenceState } from '../storage/persistence.ts';
 import { SettingsIcon, StatsIcon, TodayIcon, WardrobeIcon } from './icons.tsx';
-import { EmptyPage } from './EmptyPage.tsx';
 import { SettingsPage } from './SettingsPage.tsx';
+import { StatsPage } from './StatsPage.tsx';
 import { TodayPage } from './TodayPage.tsx';
 import { WardrobePage } from './WardrobePage.tsx';
 
 interface Section {
   id: string;
   label: string;
-  title: string;
-  hint: string;
   icon: ReactNode;
 }
 
@@ -18,29 +16,21 @@ const SECTIONS = [
   {
     id: 'today',
     label: 'Heute',
-    title: 'Heute',
-    hint: 'Hier erscheinen bald Outfit-Vorschläge für den Tag.',
     icon: <TodayIcon />,
   },
   {
     id: 'wardrobe',
     label: 'Schrank',
-    title: 'Mein Schrank',
-    hint: 'Hier siehst du bald alle deine Kleidungsstücke.',
     icon: <WardrobeIcon />,
   },
   {
     id: 'stats',
     label: 'Statistik',
-    title: 'Statistik',
-    hint: 'Hier siehst du bald, was du lange nicht getragen hast.',
     icon: <StatsIcon />,
   },
   {
     id: 'settings',
     label: 'Einstellungen',
-    title: 'Einstellungen',
-    hint: 'Hier stellst du bald Anlässe und Backup ein.',
     icon: <SettingsIcon />,
   },
 ] as const satisfies readonly Section[];
@@ -61,7 +51,7 @@ export function App() {
         {active.id === 'wardrobe' && <WardrobePage />}
         {active.id === 'settings' && <SettingsPage persistence={persistence} />}
         {active.id === 'today' && <TodayPage />}
-        {active.id === 'stats' && <EmptyPage title={active.title} hint={active.hint} />}
+        {active.id === 'stats' && <StatsPage />}
       </main>
       <nav className="tabbar" aria-label="Bereiche">
         {SECTIONS.map((section) => (

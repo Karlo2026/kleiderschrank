@@ -8,7 +8,12 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
 
 ## Stand
 
-- **Phase 4 „Vorschläge“ fertig** ([ADR 0004](docs/adr/0004-vorschlaege.md)): Die Seite „Heute“
+- **Phase 5 „Tragen und Statistik“ fertig** ([ADR 0005](docs/adr/0005-tragen-und-statistik.md)):
+  Ein Vorschlag lässt sich mit „Das ziehe ich an“ eintragen, eigene Outfits mit „Selbst wählen“;
+  „Rückgängig“ nimmt den letzten Eintrag zurück. Die Statistik zeigt alle Teile nach Tagen
+  ungetragen (nie getragene zuerst) mit Anzahl und Kategorie-Filter, der Verlauf listet die
+  Einträge und lässt sie löschen.
+- Phase 4 „Vorschläge“ fertig ([ADR 0004](docs/adr/0004-vorschlaege.md)): Die Seite „Heute“
   zeigt drei Outfit-Vorschläge für den gewählten Anlass und die Temperatur (nach Monat
   vorgewählt); lange nicht getragene Teile werden bevorzugt, kürzlich getragene Kombinationen
   vermieden. Anlässe lassen sich in den Einstellungen bearbeiten. Die Datenbank ist auf
@@ -27,7 +32,7 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
   zeigt die vier leeren Bereiche (Heute, Schrank, Statistik, Einstellungen) und läuft nach dem
   ersten Laden offline. Schichtregeln, Content Security Policy und der Veröffentlichungs-Workflow
   stehen.
-- Als Nächstes: Phase 5 „Tragen und Statistik“.
+- Als Nächstes: Phase 6 „Backup und Datenpflege“.
 
 ## Befehle
 

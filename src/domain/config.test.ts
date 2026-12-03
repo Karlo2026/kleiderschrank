@@ -13,6 +13,7 @@ import {
   TEMPERATURES,
   WARMTH_BY_ID,
   WARMTH_LEVELS,
+  WEAR_SOURCE_LABELS,
   WEAR_SOURCES,
 } from './config.ts';
 
@@ -87,5 +88,11 @@ describe('config', () => {
       expect(ids).toContain(temperature);
     }
     expect(TEMPERATURE_BY_ID.cold.label).toBe('Kalt');
+  });
+
+  it('hat für jede Quelle eines Eintrags eine Bezeichnung', () => {
+    for (const source of WEAR_SOURCES) {
+      expect(WEAR_SOURCE_LABELS[source]).not.toBe('');
+    }
   });
 });
