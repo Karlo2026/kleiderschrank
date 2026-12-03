@@ -45,7 +45,33 @@ export const DEFAULT_FORMALITY = 2 as const satisfies (typeof FORMALITY_LEVELS)[
 /** Woher ein Trage-Eintrag stammt: aus einem Vorschlag oder selbst zusammengestellt. */
 export const WEAR_SOURCES = ['suggestion', 'manual'] as const;
 
+/** Kurze Beschreibung jeder Formalitätsstufe für die Auswahl. */
+export const FORMALITY_LABELS: Record<(typeof FORMALITY_LEVELS)[number], string> = {
+  1: 'Sehr leger',
+  2: 'Leger',
+  3: 'Gepflegt',
+  4: 'Schick',
+  5: 'Festlich',
+};
+
+function indexById<T extends { id: string }>(list: readonly T[]): Record<T['id'], T> {
+  return Object.fromEntries(list.map((item) => [item.id, item])) as Record<T['id'], T>;
+}
+
+export const CATEGORY_BY_ID = indexById(CATEGORIES);
+export const COLOR_BY_ID = indexById(COLORS);
+export const WARMTH_BY_ID = indexById(WARMTH_LEVELS);
+
 export const MAX_COLORS_PER_GARMENT = 3;
 export const MAX_NAME_LENGTH = 60;
 export const MAX_NOTES_LENGTH = 500;
 export const MAX_GARMENTS_PER_WEAR_ENTRY = 10;
+
+// Bilder: Fotos werden auf diese Größen verkleinert und als JPEG neu kodiert.
+export const THUMB_MAX_EDGE = 400;
+export const FULL_MAX_EDGE = 1200;
+export const JPEG_QUALITY = 0.82;
+/** Hintergrund, auf den Bilder mit Transparenz gesetzt werden. */
+export const IMAGE_BACKGROUND = '#ece8de';
+/** Größte erlaubte Bilddatei (auch sehr große Fotos mit 48 Megapixel liegen darunter). */
+export const MAX_IMAGE_FILE_BYTES = 40 * 1024 * 1024;

@@ -5,6 +5,7 @@ import {
   COLORS,
   FORMALITY_LEVELS,
   MAX_COLORS_PER_GARMENT,
+  MAX_IMAGE_FILE_BYTES,
   MAX_GARMENTS_PER_WEAR_ENTRY,
   MAX_NAME_LENGTH,
   MAX_NOTES_LENGTH,
@@ -238,4 +239,19 @@ export function validateWearEntry(value: unknown): Result<WearEntry> {
       createdAt: timestamp(fields, 'createdAt'),
     };
   });
+}
+
+/** Prüft eine ausgewählte Datei, bevor sie als Bild gelesen wird. Die Meldung ist für Menschen. */
+export function validateImageFile(file: { type: string; size: number }): Result<true> {
+  if (!file.type.startsWith('image/')) {
+    return { ok: false, error: 'Das ist keine Bilddatei.' };
+  }
+  if (file.size === 0) {
+    return { ok: false, error: 'Die Bilddatei ist leer.' };
+  }
+  if (file.size > MAX_IMAGE_FILE_BYTES) {
+    const megabytes = Math.round(MAX_IMAGE_FILE_BYTES / (1024 * 1024));
+    return { ok: false, error: `Das Bild ist zu groß (höchstens ${String(megabytes)} MB).` };
+  }
+  return { ok: true, value: true };
 }

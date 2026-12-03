@@ -8,16 +8,21 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
 
 ## Stand
 
-- **Phase 2 „Datenmodell und Speicher“ fertig**
+- **Phase 3 „Erfassen und Schrank“ fertig**
+  ([ADR 0003](docs/adr/0003-erfassen-und-schrank.md)): Teile mit Foto anlegen (Kamera, Mediathek
+  oder Einfügen aus der Zwischenablage), im Schrank als Raster mit Kategorie-Filter ansehen,
+  ändern, als Lieblingsteil markieren und mit Rückfrage löschen. Fotos werden verkleinert und
+  neu kodiert, dabei fallen EXIF-Daten weg.
+- Phase 2 „Datenmodell und Speicher“ fertig
   ([ADR 0002](docs/adr/0002-datenmodell-und-speicher.md)): Typen, Konstanten und Prüfungen in
   `domain/`, die Dexie-Datenbank `kleiderschrank` (Version 1) und die Zugriffsfunktionen für Teile,
   Bilder und Trage-Einträge in `storage/`, alles mit `fake-indexeddb` getestet. Die Einstellungen
-  zeigen, ob der Browser den Speicher dauerhaft sichert. Sichtbar ist davon sonst noch nichts.
-- **Phase 1 „Grundgerüst“ fertig** ([ADR 0001](docs/adr/0001-grundgeruest.md)): Die App startet,
+  zeigen, ob der Browser den Speicher dauerhaft sichert.
+- Phase 1 „Grundgerüst“ fertig ([ADR 0001](docs/adr/0001-grundgeruest.md)): Die App startet,
   zeigt die vier leeren Bereiche (Heute, Schrank, Statistik, Einstellungen) und läuft nach dem
   ersten Laden offline. Schichtregeln, Content Security Policy und der Veröffentlichungs-Workflow
   stehen.
-- Als Nächstes: Phase 3 „Erfassen und Schrank“.
+- Als Nächstes: Phase 4 „Vorschläge“.
 
 ## Befehle
 

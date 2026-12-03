@@ -10,7 +10,7 @@ import {
   updateGarment,
 } from './garments.ts';
 import { getGarmentImages } from './images.ts';
-import { images, resetDatabase, shirt } from './testData.ts';
+import { images, jpeg, resetDatabase, shirt } from './testData.ts';
 import { createWearEntry, listWearEntries } from './wearEntries.ts';
 
 beforeEach(resetDatabase);
@@ -100,6 +100,25 @@ describe('updateGarment', () => {
     });
     expect(updated.name).toBeUndefined();
     expect(await getGarment(original.id)).toEqual(updated);
+  });
+
+  it('ersetzt auf Wunsch auch die Bilder', async () => {
+    const original = await createGarment(shirt, images());
+    await updateGarment(original.id, shirt, { thumb: jpeg(3), full: jpeg(4) });
+    const stored = await getGarmentImages(original.id);
+    expect([stored?.thumb.size, stored?.full.size]).toEqual([3, 4]);
+    await updateGarment(original.id, { ...shirt, favorite: true });
+    expect((await getGarmentImages(original.id))?.full.size).toBe(4);
+  });
+
+  it('ändert nichts, wenn die neuen Bilder nicht gespeichert werden können', async () => {
+    const original = await createGarment(shirt, images());
+    vi.spyOn(db.images, 'put').mockRejectedValue(new Error('kaputt'));
+    expect(await kindOf(updateGarment(original.id, { ...shirt, favorite: true }, images()))).toBe(
+      'other',
+    );
+    vi.restoreAllMocks();
+    expect(await getGarment(original.id)).toEqual(original);
   });
 
   it('meldet ein fehlendes Teil', async () => {

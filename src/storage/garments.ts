@@ -34,17 +34,31 @@ export function createGarment(input: GarmentInput, images?: GarmentImages): Prom
   });
 }
 
-/** Ersetzt alle Angaben eines Teils. Kennung und Erstellzeitpunkt bleiben. */
-export function updateGarment(id: string, input: GarmentInput): Promise<Garment> {
+/**
+ * Ersetzt alle Angaben eines Teils. Kennung und Erstellzeitpunkt bleiben.
+ * Mit `images` werden auch die Bilder ersetzt, in demselben Schritt (ganz oder gar nicht).
+ */
+export function updateGarment(
+  id: string,
+  input: GarmentInput,
+  images?: GarmentImages,
+): Promise<Garment> {
   return guarded(() => {
     const checked = orInvalid(validateGarmentInput(input), 'Das Teil ist ungültig.');
-    return db.transaction('rw', db.garments, async () => {
+    const checkedImages =
+      images === undefined
+        ? undefined
+        : orInvalid(validateGarmentImages(images), 'Die Bilder sind ungültig.');
+    return db.transaction('rw', db.garments, db.images, async () => {
       const existing = await db.garments.get(id);
       if (!existing) {
         throw new StorageError('not-found', 'Dieses Teil gibt es nicht mehr.');
       }
       const updated = readGarment({ ...checked, id: existing.id, createdAt: existing.createdAt });
       await db.garments.put(updated);
+      if (checkedImages) {
+        await db.images.put({ garmentId: id, ...checkedImages });
+      }
       return updated;
     });
   });

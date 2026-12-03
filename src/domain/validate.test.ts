@@ -5,6 +5,7 @@ import {
   validateGarmentImage,
   validateGarmentImages,
   validateGarmentInput,
+  validateImageFile,
   validateWearEntry,
   validateWearEntryInput,
 } from './validate.ts';
@@ -185,5 +186,28 @@ describe('validateWearEntry', () => {
     expect(validateWearEntry({ ...wearInput, createdAt: NOW }).ok).toBe(false);
     expect(validateWearEntry({ ...entry, id: 'x' }).ok).toBe(false);
     expect(validateWearEntry({ ...entry, createdAt: 'gestern' }).ok).toBe(false);
+  });
+});
+
+describe('validateImageFile', () => {
+  it('nimmt Bilder bis zur Grenze an', () => {
+    expect(validateImageFile({ type: 'image/jpeg', size: 5_000_000 }).ok).toBe(true);
+    expect(validateImageFile({ type: 'image/heic', size: 40 * 1024 * 1024 }).ok).toBe(true);
+  });
+
+  it('lehnt Dateien ohne Bildtyp, leere und zu große Dateien mit klarer Meldung ab', () => {
+    expect(validateImageFile({ type: 'application/pdf', size: 10 })).toEqual({
+      ok: false,
+      error: 'Das ist keine Bilddatei.',
+    });
+    expect(validateImageFile({ type: '', size: 10 }).ok).toBe(false);
+    expect(validateImageFile({ type: 'image/png', size: 0 })).toEqual({
+      ok: false,
+      error: 'Die Bilddatei ist leer.',
+    });
+    expect(validateImageFile({ type: 'image/png', size: 40 * 1024 * 1024 + 1 })).toEqual({
+      ok: false,
+      error: 'Das Bild ist zu groß (höchstens 40 MB).',
+    });
   });
 });

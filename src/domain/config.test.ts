@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   CATEGORIES,
+  CATEGORY_BY_ID,
+  COLOR_BY_ID,
   COLORS,
   DEFAULT_FORMALITY,
+  FORMALITY_LABELS,
   FORMALITY_LEVELS,
+  WARMTH_BY_ID,
   WARMTH_LEVELS,
   WEAR_SOURCES,
 } from './config.ts';
@@ -44,5 +48,18 @@ describe('config', () => {
   it('hat eine Vorgabe-Formalität innerhalb der Stufen', () => {
     expect(FORMALITY_LEVELS).toEqual([1, 2, 3, 4, 5]);
     expect(FORMALITY_LEVELS).toContain(DEFAULT_FORMALITY);
+  });
+
+  it('hat für jede Formalitätsstufe eine Beschreibung', () => {
+    for (const level of FORMALITY_LEVELS) {
+      expect(FORMALITY_LABELS[level]).not.toBe('');
+    }
+  });
+
+  it('findet Einträge über ihre Kennung', () => {
+    expect(CATEGORY_BY_ID.shoes.label).toBe('Schuhe');
+    expect(COLOR_BY_ID.denim.neutral).toBe(true);
+    expect(WARMTH_BY_ID.warm.label).toBe('Warm');
+    expect(Object.keys(COLOR_BY_ID)).toHaveLength(COLORS.length);
   });
 });

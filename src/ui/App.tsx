@@ -3,6 +3,7 @@ import { requestPersistentStorage, type PersistenceState } from '../storage/pers
 import { SettingsIcon, StatsIcon, TodayIcon, WardrobeIcon } from './icons.tsx';
 import { EmptyPage } from './EmptyPage.tsx';
 import { SettingsPage } from './SettingsPage.tsx';
+import { WardrobePage } from './WardrobePage.tsx';
 
 interface Section {
   id: string;
@@ -56,9 +57,9 @@ export function App() {
   return (
     <div className="app">
       <main className="app__main">
-        {active.id === 'settings' ? (
-          <SettingsPage persistence={persistence} />
-        ) : (
+        {active.id === 'wardrobe' && <WardrobePage />}
+        {active.id === 'settings' && <SettingsPage persistence={persistence} />}
+        {(active.id === 'today' || active.id === 'stats') && (
           <EmptyPage title={active.title} hint={active.hint} />
         )}
       </main>
