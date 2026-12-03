@@ -5,8 +5,12 @@ import {
   COLOR_BY_ID,
   COLORS,
   DEFAULT_FORMALITY,
+  DEFAULT_OCCASIONS,
   FORMALITY_LABELS,
   FORMALITY_LEVELS,
+  TEMPERATURE_BY_ID,
+  TEMPERATURE_BY_MONTH,
+  TEMPERATURES,
   WARMTH_BY_ID,
   WARMTH_LEVELS,
   WEAR_SOURCES,
@@ -61,5 +65,27 @@ describe('config', () => {
     expect(COLOR_BY_ID.denim.neutral).toBe(true);
     expect(WARMTH_BY_ID.warm.label).toBe('Warm');
     expect(Object.keys(COLOR_BY_ID)).toHaveLength(COLORS.length);
+  });
+
+  it('hat Vorgabe-Anlässe mit gültigem Bereich', () => {
+    expect(DEFAULT_OCCASIONS.map((occasion) => occasion.name)).toEqual([
+      'Freizeit',
+      'Arbeit',
+      'Feiern',
+    ]);
+    for (const occasion of DEFAULT_OCCASIONS) {
+      expect(FORMALITY_LEVELS).toContain(occasion.min);
+      expect(FORMALITY_LEVELS).toContain(occasion.max);
+      expect(occasion.min).toBeLessThanOrEqual(occasion.max);
+    }
+  });
+
+  it('ordnet jedem Monat eine bekannte Temperatur zu', () => {
+    expect(TEMPERATURE_BY_MONTH).toHaveLength(12);
+    const ids = TEMPERATURES.map((temperature) => temperature.id);
+    for (const temperature of TEMPERATURE_BY_MONTH) {
+      expect(ids).toContain(temperature);
+    }
+    expect(TEMPERATURE_BY_ID.cold.label).toBe('Kalt');
   });
 });

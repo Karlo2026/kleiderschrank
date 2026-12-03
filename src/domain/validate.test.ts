@@ -6,6 +6,8 @@ import {
   validateGarmentImages,
   validateGarmentInput,
   validateImageFile,
+  validateOccasion,
+  validateOccasionInput,
   validateWearEntry,
   validateWearEntryInput,
 } from './validate.ts';
@@ -209,5 +211,37 @@ describe('validateImageFile', () => {
       ok: false,
       error: 'Das Bild ist zu groß (höchstens 40 MB).',
     });
+  });
+});
+
+describe('validateOccasionInput', () => {
+  it('nimmt gültige Anlässe an, auch mit gleicher Unter- und Obergrenze', () => {
+    expect(validateOccasionInput({ name: 'Arbeit', min: 2, max: 4 })).toEqual({
+      ok: true,
+      value: { name: 'Arbeit', min: 2, max: 4 },
+    });
+    expect(validateOccasionInput({ name: 'Sport', min: 1, max: 1 }).ok).toBe(true);
+  });
+
+  it.each([
+    ['einen leeren Namen', { name: '', min: 1, max: 3 }],
+    ['einen zu langen Namen', { name: 'a'.repeat(31), min: 1, max: 3 }],
+    ['min größer als max', { name: 'X', min: 4, max: 2 }],
+    ['min außerhalb der Stufen', { name: 'X', min: 0, max: 3 }],
+    ['max außerhalb der Stufen', { name: 'X', min: 1, max: 6 }],
+    ['fehlendes max', { name: 'X', min: 1 }],
+    ['ein unbekanntes Feld', { name: 'X', min: 1, max: 3, extra: 1 }],
+    ['eine Kennung (die vergibt der Speicher)', { id: ID, name: 'X', min: 1, max: 3 }],
+  ])('lehnt ab: %s', (_name, value) => {
+    expect(errorOf(validateOccasionInput(value))).toMatch(/^Anlass: /);
+  });
+});
+
+describe('validateOccasion', () => {
+  it('verlangt eine gültige Kennung', () => {
+    const occasion = { id: ID, name: 'Arbeit', min: 2, max: 4 };
+    expect(validateOccasion(occasion)).toEqual({ ok: true, value: occasion });
+    expect(validateOccasion({ ...occasion, id: 'x' }).ok).toBe(false);
+    expect(validateOccasion({ name: 'Arbeit', min: 2, max: 4 }).ok).toBe(false);
   });
 });

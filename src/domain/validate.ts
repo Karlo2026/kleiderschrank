@@ -8,6 +8,7 @@ import {
   MAX_IMAGE_FILE_BYTES,
   MAX_GARMENTS_PER_WEAR_ENTRY,
   MAX_NAME_LENGTH,
+  MAX_OCCASION_NAME_LENGTH,
   MAX_NOTES_LENGTH,
   WARMTH_LEVELS,
   WEAR_SOURCES,
@@ -17,6 +18,8 @@ import type {
   GarmentImage,
   GarmentImages,
   GarmentInput,
+  Occasion,
+  OccasionInput,
   WearEntry,
   WearEntryInput,
 } from './model.ts';
@@ -238,6 +241,31 @@ export function validateWearEntry(value: unknown): Result<WearEntry> {
       id: uuid(fields['id'], 'id'),
       createdAt: timestamp(fields, 'createdAt'),
     };
+  });
+}
+
+const OCCASION_INPUT_KEYS = ['name', 'min', 'max'] as const;
+
+function readOccasionInput(fields: Fields): OccasionInput {
+  const input: OccasionInput = {
+    name: text(fields, 'name', MAX_OCCASION_NAME_LENGTH),
+    min: pick(fields['min'], FORMALITY_LEVELS, 'min'),
+    max: pick(fields['max'], FORMALITY_LEVELS, 'max'),
+  };
+  if (input.min > input.max) {
+    throw new Invalid('„min“ darf nicht größer sein als „max“.');
+  }
+  return input;
+}
+
+export function validateOccasionInput(value: unknown): Result<OccasionInput> {
+  return attempt('Anlass', () => readOccasionInput(record(value, OCCASION_INPUT_KEYS)));
+}
+
+export function validateOccasion(value: unknown): Result<Occasion> {
+  return attempt('Anlass', () => {
+    const fields = record(value, [...OCCASION_INPUT_KEYS, 'id']);
+    return { ...readOccasionInput(fields), id: uuid(fields['id'], 'id') };
   });
 }
 

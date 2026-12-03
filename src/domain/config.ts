@@ -4,11 +4,11 @@
 export const DB_NAME = 'kleiderschrank';
 
 export const CATEGORIES = [
-  { id: 'top', label: 'Oberteil' },
-  { id: 'bottom', label: 'Unterteil' },
-  { id: 'shoes', label: 'Schuhe' },
+  { id: 'top', label: 'Oberteil', plural: 'Oberteile' },
+  { id: 'bottom', label: 'Unterteil', plural: 'Unterteile' },
+  { id: 'shoes', label: 'Schuhe', plural: 'Schuhe' },
   // Jacke oder Pullover darüber; im Outfit optional.
-  { id: 'outerwear', label: 'Überzieher' },
+  { id: 'outerwear', label: 'Überzieher', plural: 'Überzieher' },
 ] as const;
 
 /** Die Farbpalette. Neutrale Farben passen zu allem (siehe Outfit-Bewertung). */
@@ -75,3 +75,71 @@ export const JPEG_QUALITY = 0.82;
 export const IMAGE_BACKGROUND = '#ece8de';
 /** Größte erlaubte Bilddatei (auch sehr große Fotos mit 48 Megapixel liegen darunter). */
 export const MAX_IMAGE_FILE_BYTES = 40 * 1024 * 1024;
+
+// Anlässe und Temperatur
+
+export const MAX_OCCASION_NAME_LENGTH = 30;
+
+/** Anlässe, die es beim ersten Start gibt. Der Formalitätsbereich reicht von `min` bis `max`. */
+export const DEFAULT_OCCASIONS = [
+  { name: 'Freizeit', min: 1, max: 3 },
+  { name: 'Arbeit', min: 2, max: 4 },
+  { name: 'Feiern', min: 3, max: 5 },
+] as const;
+
+export const TEMPERATURES = [
+  { id: 'warm', label: 'Warm', weather: 'warmem Wetter' },
+  { id: 'mild', label: 'Mild', weather: 'mildem Wetter' },
+  { id: 'cold', label: 'Kalt', weather: 'kaltem Wetter' },
+] as const;
+
+export const TEMPERATURE_BY_ID = indexById(TEMPERATURES);
+
+/** Vorgabe der Temperatur je Monat (Januar bis Dezember). */
+export const TEMPERATURE_BY_MONTH = [
+  'cold',
+  'cold',
+  'mild',
+  'mild',
+  'mild',
+  'warm',
+  'warm',
+  'warm',
+  'mild',
+  'mild',
+  'cold',
+  'cold',
+] as const satisfies readonly (typeof TEMPERATURES)[number]['id'][];
+
+// Outfit-Engine
+
+/** So viele Vorschläge liefert die Engine. */
+export const OUTFIT_COUNT = 3;
+/** Ein weiterer Vorschlag darf höchstens so viele Teile mit einem früheren teilen. */
+export const MAX_SHARED_GARMENTS = 1;
+/** Mehr bunte Farben als das kosten Punkte. Neutrale Farben zählen nicht. */
+export const MAX_CHROMATIC_COLORS = 2;
+/** Dieselbe Kombination aus Oberteil, Unterteil und Schuhen in so vielen letzten Tagen gilt als Wiederholung. */
+export const REPEAT_WINDOW_DAYS = 14;
+/** Ein Teil, das vor so vielen Tagen getragen wurde (gestern, vorgestern), bekommt einen leichten Abzug. */
+export const RECENT_WORN_DAYS = [1, 2] as const;
+
+/** Gewichte der Bewertung. Alle Teilwerte werden mit diesen Zahlen multipliziert und addiert. */
+export const OUTFIT_WEIGHTS = {
+  /** Pluspunkte, wenn höchstens `MAX_CHROMATIC_COLORS` bunte Farben vorkommen. */
+  colorHarmony: 1,
+  /** Abzug je bunter Farbe über dem Limit. */
+  extraColorPenalty: 2,
+  /** Pluspunkte, wenn die Formalitäten höchstens 1 auseinander liegen. */
+  coherence: 1,
+  /** Pluspunkte je Lieblingsteil. */
+  favorite: 0.4,
+  /** Faktor auf `log(1 + Tage seit zuletzt getragen)` je Teil. */
+  forgetting: 1,
+  /** Starker Abzug für eine Kombination, die erst vor Kurzem getragen wurde. */
+  repeatPenalty: 10,
+  /** Leichter Abzug je Teil, das gestern oder vorgestern getragen wurde. */
+  recentWornPenalty: 0.8,
+  /** Kleiner Zufallsanteil je Teil aus dem Seed: entscheidet bei Gleichstand und sorgt für Abwechslung. */
+  jitter: 0.35,
+} as const;

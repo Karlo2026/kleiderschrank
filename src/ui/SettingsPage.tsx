@@ -1,3 +1,4 @@
+import { OccasionsEditor } from './OccasionsEditor.tsx';
 import type { PersistenceState } from '../storage/persistence.ts';
 
 const STORAGE_TEXT: Record<PersistenceState | 'pending', string> = {
@@ -12,6 +13,12 @@ export function SettingsPage({ persistence }: { persistence: PersistenceState | 
   return (
     <section className="page">
       <h1 className="page__title">Einstellungen</h1>
+      <h2 className="page__heading">Anlässe</h2>
+      <p className="note">
+        Zu jedem Anlass gehört ein Bereich an Förmlichkeit. Nur Teile aus diesem Bereich kommen in
+        die Vorschläge.
+      </p>
+      <OccasionsEditor />
       <h2 className="page__heading">Speicher</h2>
       <p className="page__hint">{STORAGE_TEXT[persistence ?? 'pending']}</p>
     </section>

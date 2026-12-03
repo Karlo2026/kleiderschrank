@@ -254,7 +254,7 @@ export function GarmentForm({ initial, onSaved, onCancel }: GarmentFormProps) {
         </p>
       )}
 
-      <div className="form__save">
+      <div className="sticky-action">
         {!complete && <p className="note">Wähle noch Kategorie und mindestens eine Farbe.</p>}
         <button
           type="submit"

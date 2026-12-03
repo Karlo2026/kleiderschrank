@@ -4,6 +4,7 @@ import type {
   CATEGORIES,
   COLORS,
   FORMALITY_LEVELS,
+  TEMPERATURES,
   WARMTH_LEVELS,
   WEAR_SOURCES,
 } from './config.ts';
@@ -13,6 +14,7 @@ export type ColorId = (typeof COLORS)[number]['id'];
 export type Warmth = (typeof WARMTH_LEVELS)[number]['id'];
 export type Formality = (typeof FORMALITY_LEVELS)[number];
 export type WearSource = (typeof WEAR_SOURCES)[number];
+export type Temperature = (typeof TEMPERATURES)[number]['id'];
 
 /** Ein Kleidungsstück. Zeitpunkte sind ISO-8601-Texte in UTC. */
 export interface Garment {
@@ -55,3 +57,53 @@ export interface WearEntry {
 }
 
 export type WearEntryInput = Omit<WearEntry, 'id' | 'createdAt'>;
+
+/** Ein Anlass mit dem Bereich an Formalität, der dazu passt (beide Grenzen gehören dazu). */
+export interface Occasion {
+  id: string;
+  name: string;
+  min: Formality;
+  max: Formality;
+}
+
+export type OccasionInput = Omit<Occasion, 'id'>;
+
+/** Was sich aus den Trage-Einträgen über ein Teil ergibt. Wird berechnet, nie gespeichert. */
+export interface WearSummary {
+  /** Lokales Datum des letzten Tragens. */
+  lastWorn: string | undefined;
+  /** Anzahl der Trage-Einträge, in denen das Teil vorkommt. */
+  count: number;
+  /** Tage seit dem letzten Tragen; für nie getragene Teile seit dem Anlegen. */
+  daysUnworn: number;
+  neverWorn: boolean;
+}
+
+/** Ein Teil in einem Vorschlag, mit dem, was zu seiner Auswahl beigetragen hat. */
+export interface OutfitPart {
+  garment: Garment;
+  summary: WearSummary;
+}
+
+/** Ein bewerteter Vorschlag: Oberteil, Unterteil, Schuhe und gegebenenfalls ein Überzieher. */
+export interface Outfit {
+  parts: OutfitPart[];
+  score: number;
+}
+
+/** Alles, was die Engine für Vorschläge braucht – auch das heutige Datum und den Seed. */
+export interface OutfitRequest {
+  garments: readonly Garment[];
+  wearEntries: readonly WearEntry[];
+  occasion: Occasion;
+  temperature: Temperature;
+  /** Heutiges lokales Datum `YYYY-MM-DD`. */
+  today: string;
+  seed: number;
+}
+
+/** Die Vorschläge und, falls es weniger als gewünscht gibt, was fehlt. */
+export interface Suggestions {
+  outfits: Outfit[];
+  problems: string[];
+}

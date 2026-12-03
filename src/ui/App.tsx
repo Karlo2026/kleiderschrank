@@ -3,6 +3,7 @@ import { requestPersistentStorage, type PersistenceState } from '../storage/pers
 import { SettingsIcon, StatsIcon, TodayIcon, WardrobeIcon } from './icons.tsx';
 import { EmptyPage } from './EmptyPage.tsx';
 import { SettingsPage } from './SettingsPage.tsx';
+import { TodayPage } from './TodayPage.tsx';
 import { WardrobePage } from './WardrobePage.tsx';
 
 interface Section {
@@ -59,9 +60,8 @@ export function App() {
       <main className="app__main">
         {active.id === 'wardrobe' && <WardrobePage />}
         {active.id === 'settings' && <SettingsPage persistence={persistence} />}
-        {(active.id === 'today' || active.id === 'stats') && (
-          <EmptyPage title={active.title} hint={active.hint} />
-        )}
+        {active.id === 'today' && <TodayPage />}
+        {active.id === 'stats' && <EmptyPage title={active.title} hint={active.hint} />}
       </main>
       <nav className="tabbar" aria-label="Bereiche">
         {SECTIONS.map((section) => (

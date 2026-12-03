@@ -8,7 +8,12 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
 
 ## Stand
 
-- **Phase 3 „Erfassen und Schrank“ fertig**
+- **Phase 4 „Vorschläge“ fertig** ([ADR 0004](docs/adr/0004-vorschlaege.md)): Die Seite „Heute“
+  zeigt drei Outfit-Vorschläge für den gewählten Anlass und die Temperatur (nach Monat
+  vorgewählt); lange nicht getragene Teile werden bevorzugt, kürzlich getragene Kombinationen
+  vermieden. Anlässe lassen sich in den Einstellungen bearbeiten. Die Datenbank ist auf
+  Version 2 migriert.
+- Phase 3 „Erfassen und Schrank“ fertig
   ([ADR 0003](docs/adr/0003-erfassen-und-schrank.md)): Teile mit Foto anlegen (Kamera, Mediathek
   oder Einfügen aus der Zwischenablage), im Schrank als Raster mit Kategorie-Filter ansehen,
   ändern, als Lieblingsteil markieren und mit Rückfrage löschen. Fotos werden verkleinert und
@@ -22,7 +27,7 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
   zeigt die vier leeren Bereiche (Heute, Schrank, Statistik, Einstellungen) und läuft nach dem
   ersten Laden offline. Schichtregeln, Content Security Policy und der Veröffentlichungs-Workflow
   stehen.
-- Als Nächstes: Phase 4 „Vorschläge“.
+- Als Nächstes: Phase 5 „Tragen und Statistik“.
 
 ## Befehle
 

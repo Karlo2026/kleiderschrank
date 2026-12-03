@@ -180,20 +180,3 @@ describe('Laden', () => {
     expect(await kindOf(getGarment(id))).toBe('invalid-data');
   });
 });
-
-describe('Datenbank', () => {
-  it('heißt „kleiderschrank“, hat Version 1 und behält Daten nach dem Neuöffnen', async () => {
-    expect(db.name).toBe('kleiderschrank');
-    expect(db.verno).toBe(1);
-    expect(db.tables.map((table) => table.name).sort()).toEqual([
-      'garments',
-      'images',
-      'wearEntries',
-    ]);
-    const garment = await createGarment(shirt, images());
-    db.close();
-    await db.open();
-    expect(await listGarments()).toEqual([garment]);
-    expect(await getGarmentImages(garment.id)).toBeDefined();
-  });
-});

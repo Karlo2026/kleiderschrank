@@ -454,7 +454,7 @@ button {
   accent-color: var(--accent);
 }
 
-.form__save {
+.sticky-action {
   position: sticky;
   bottom: -24px;
   margin: 20px -20px -24px;
@@ -463,11 +463,11 @@ button {
   border-top: 1px solid var(--line);
 }
 
-.form__save .button {
+.sticky-action .button {
   width: 100%;
 }
 
-.form__save .note {
+.sticky-action .note {
   margin-top: 0;
 }
 
@@ -547,4 +547,116 @@ button {
 
 .dialog__actions .button {
   flex: 1;
+}
+
+/* Anlässe in den Einstellungen */
+.occasions {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.occasions__item {
+  border-bottom: 1px solid var(--line);
+}
+
+.occasions__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.occasions__name {
+  font-weight: 600;
+}
+
+.occasions__range {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.occasion-form {
+  padding: 12px 0 16px;
+}
+
+.occasion-form__range {
+  display: flex;
+  gap: 12px;
+}
+
+.field--half {
+  flex: 1;
+  display: block;
+}
+
+.occasion-form__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.occasion-form__actions .button {
+  flex: 1;
+  padding: 0 8px;
+}
+
+/* Vorschläge */
+.outfits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outfit {
+  margin-bottom: 24px;
+}
+
+.outfit__title {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.outfit__parts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.part {
+  margin: 0;
+}
+
+.part .thumb {
+  border-radius: 8px;
+}
+
+.part__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.part__category {
+  font-weight: 600;
+}
+
+.part__note {
+  color: var(--ink-soft);
 }
