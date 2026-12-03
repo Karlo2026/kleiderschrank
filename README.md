@@ -1,0 +1,58 @@
+# Kleiderschrank
+
+Web-App (PWA) fürs iPhone: Kleidung fotografieren, Outfit-Vorschläge bekommen und sehen, was ich
+lange nicht getragen habe. Alles bleibt lokal auf dem Gerät – kein Server, kein Konto, kein Foto
+verlässt das Handy.
+
+Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
+
+## Stand
+
+- **Phase 1 „Grundgerüst“ fertig** ([ADR 0001](docs/adr/0001-grundgeruest.md)): Die App startet,
+  zeigt die vier leeren Bereiche (Heute, Schrank, Statistik, Einstellungen) und läuft nach dem
+  ersten Laden offline. Schichtregeln, Content Security Policy und der Veröffentlichungs-Workflow
+  stehen.
+- Als Nächstes: Phase 2 „Datenmodell und Speicher“.
+
+## Befehle
+
+| Befehl                 | Wirkung                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `npm install`          | Abhängigkeiten installieren (Node ≥ 24)                                      |
+| `npm run dev`          | Entwicklungsserver (ohne CSP, ohne Service Worker)                           |
+| `npm run build`        | Typprüfung und Produktions-Build nach `dist/`                                |
+| `npm run preview`      | Produktions-Build lokal ausliefern (mit CSP und Service Worker)              |
+| `npm test`             | Tests (Vitest)                                                               |
+| `npm run typecheck`    | TypeScript im Strict-Modus                                                   |
+| `npm run lint`         | ESLint mit `strictTypeChecked` und den Schichtregeln                         |
+| `npm run format`       | Prettier schreibt die Formatierung                                           |
+| `npm run format:check` | Prettier prüft nur                                                           |
+| `npm run knip`         | findet ungenutzte Dateien, Exporte und Abhängigkeiten                        |
+| `npm run check`        | typecheck, lint, format:check, test und knip nacheinander (Ende jeder Phase) |
+
+## Aufbau
+
+```
+src/
+  domain/    reine Logik ohne Browser-APIs (Typen, Prüfungen, Outfit-Engine, Statistik, Konstanten)
+  storage/   einzige Stelle mit IndexedDB (Dexie)
+  images/    Fotos einlesen, verkleinern, Metadaten entfernen
+  ui/        React-Seiten und -Komponenten
+tests/       Tests für das Werkzeug selbst (Schichtregeln)
+```
+
+Die Abhängigkeiten zwischen den Ordnern erzwingt ESLint (`eslint.layers.ts`), ein Test prüft die
+Regeln.
+
+## App aufs iPhone
+
+Die App liegt nach einem Push auf `main` unter
+`https://karlo2026.github.io/kleiderschrank/` (GitHub Pages, Workflow
+`.github/workflows/pages.yml`).
+
+1. Die Adresse in **Safari** öffnen.
+2. Teilen-Symbol antippen, **„Zum Home-Bildschirm“** wählen.
+3. Die App vom Home-Bildschirm aus starten. Nach dem ersten Laden funktioniert sie auch ohne Netz.
+
+Die Home-Bildschirm-App hat einen **eigenen Speicher**, getrennt von Safari: Teile, die du im
+Browser-Tab anlegst, erscheinen dort nicht. Lege deshalb alles erst in der Home-Bildschirm-App an.
