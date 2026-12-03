@@ -1,6 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { requestPersistentStorage, type PersistenceState } from '../storage/persistence.ts';
 import { SettingsIcon, StatsIcon, TodayIcon, WardrobeIcon } from './icons.tsx';
 import { EmptyPage } from './EmptyPage.tsx';
+import { SettingsPage } from './SettingsPage.tsx';
 
 interface Section {
   id: string;
@@ -44,11 +46,21 @@ const SECTIONS = [
 export function App() {
   const [activeId, setActiveId] = useState<string>(SECTIONS[0].id);
   const active = SECTIONS.find((section) => section.id === activeId) ?? SECTIONS[0];
+  const [persistence, setPersistence] = useState<PersistenceState>();
+
+  // Beim Start um dauerhaften Speicher bitten; das Ergebnis zeigen die Einstellungen.
+  useEffect(() => {
+    void requestPersistentStorage().then(setPersistence);
+  }, []);
 
   return (
     <div className="app">
       <main className="app__main">
-        <EmptyPage title={active.title} hint={active.hint} />
+        {active.id === 'settings' ? (
+          <SettingsPage persistence={persistence} />
+        ) : (
+          <EmptyPage title={active.title} hint={active.hint} />
+        )}
       </main>
       <nav className="tabbar" aria-label="Bereiche">
         {SECTIONS.map((section) => (

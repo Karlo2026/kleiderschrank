@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CATEGORIES,
+  COLORS,
+  DEFAULT_FORMALITY,
+  FORMALITY_LEVELS,
+  WARMTH_LEVELS,
+  WEAR_SOURCES,
+} from './config.ts';
+
+function hasDuplicates(values: readonly (string | number)[]): boolean {
+  return new Set(values).size !== values.length;
+}
+
+describe('config', () => {
+  it('hat vier Kategorien mit eindeutigen Kennungen', () => {
+    expect(CATEGORIES.map((category) => category.id)).toEqual([
+      'top',
+      'bottom',
+      'shoes',
+      'outerwear',
+    ]);
+  });
+
+  it('hat eindeutige Farben, Wärmestufen und Quellen', () => {
+    expect(hasDuplicates(COLORS.map((color) => color.id))).toBe(false);
+    expect(hasDuplicates(COLORS.map((color) => color.hex))).toBe(false);
+    expect(hasDuplicates(WARMTH_LEVELS.map((level) => level.id))).toBe(false);
+    expect(hasDuplicates(WEAR_SOURCES)).toBe(false);
+  });
+
+  it('kennzeichnet genau die vorgegebenen Farben als neutral', () => {
+    const neutral = COLORS.filter((color) => color.neutral).map((color) => color.id);
+    expect(neutral).toEqual(['black', 'white', 'gray', 'navy', 'beige', 'brown', 'denim']);
+    expect(COLORS.length - neutral.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('hat Farben mit gültigem Farbwert', () => {
+    for (const color of COLORS) {
+      expect(color.hex).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+
+  it('hat eine Vorgabe-Formalität innerhalb der Stufen', () => {
+    expect(FORMALITY_LEVELS).toEqual([1, 2, 3, 4, 5]);
+    expect(FORMALITY_LEVELS).toContain(DEFAULT_FORMALITY);
+  });
+});
