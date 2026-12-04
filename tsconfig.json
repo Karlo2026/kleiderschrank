@@ -19,5 +19,5 @@
     "skipLibCheck": true,
     "types": ["vite/client", "vite-plugin-pwa/client", "node"]
   },
-  "include": ["src", "tests", "vite.config.ts", "eslint.config.js", "eslint.layers.ts"]
+  "include": ["src", "tests", "build", "vite.config.ts", "eslint.config.js", "eslint.layers.ts"]
 }

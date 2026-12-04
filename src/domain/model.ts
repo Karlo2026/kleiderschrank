@@ -130,3 +130,16 @@ export interface BackupReminder {
   /** Tage seit dem letzten Backup, bei `never` seit dem ältesten Teil. */
   days: number;
 }
+
+/** RGBA-Pixel eines Bildes, vier Werte je Pixel (rot, grün, blau, Alpha), Zeile für Zeile. */
+export interface Pixels {
+  data: Uint8ClampedArray;
+  width: number;
+  height: number;
+}
+
+/** Eine erkannte Farbe mit ihrem Anteil (0 bis 1) an den gezählten Pixeln. */
+export interface ColorShare {
+  colorId: ColorId;
+  share: number;
+}

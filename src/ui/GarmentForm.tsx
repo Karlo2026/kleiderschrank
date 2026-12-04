@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  BACKGROUND_REMOVAL_DOWNLOAD_MB,
   CATEGORIES,
-  COLORS,
   DEFAULT_FORMALITY,
   FORMALITY_LABELS,
   FORMALITY_LEVELS,
@@ -14,6 +14,7 @@ import { garmentToInput } from '../domain/garment.ts';
 import type {
   Category,
   ColorId,
+  ColorShare,
   Formality,
   Garment,
   GarmentImages,
@@ -22,6 +23,11 @@ import type {
 } from '../domain/model.ts';
 import { createGarment, updateGarment } from '../storage/garments.ts';
 import { getGarmentImages } from '../storage/images.ts';
+import { isAutoCutoutEnabled, setAutoCutoutEnabled } from '../storage/settings.ts';
+import { analyzePhoto, cutoutImages, type PhotoAnalysis } from './analyzePhoto.ts';
+import { ColorChips } from './ColorChips.tsx';
+import { ConfirmDialog } from './ConfirmDialog.tsx';
+import { CutoutReview } from './CutoutReview.tsx';
 import { errorMessage } from './errorMessage.ts';
 import { PhotoPicker } from './PhotoPicker.tsx';
 import { useObjectUrl } from './useObjectUrl.ts';
@@ -47,7 +53,12 @@ export function GarmentForm({ initial, onSaved, onCancel }: GarmentFormProps) {
   const [existing, setExisting] = useState<GarmentImages>();
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
-  const [processing, setProcessing] = useState(false);
+  const [working, setWorking] = useState<{ text: string; progress?: number }>();
+  const [review, setReview] = useState<PhotoAnalysis>();
+  const [notice, setNotice] = useState<string>();
+  const [shares, setShares] = useState<ReadonlyMap<ColorId, number>>(new Map());
+  const [askDownload, setAskDownload] = useState<{ answer: (allowed: boolean) => void }>();
+  const latestPhoto = useRef(0);
 
   const initialId = initial?.id;
   useEffect(() => {
@@ -72,13 +83,73 @@ export function GarmentForm({ initial, onSaved, onCancel }: GarmentFormProps) {
   const previewUrl = useObjectUrl((images ?? existing)?.full);
   const complete = category !== undefined && colors.length > 0;
 
-  function toggleColor(id: ColorId) {
-    setColors((current) => {
-      if (current.includes(id)) {
-        return current.filter((candidate) => candidate !== id);
+  /** Übernimmt Bild und Farbvorschläge. Beim Ändern bleiben die vorhandenen Farben unangetastet. */
+  function accept(chosen: GarmentImages, suggestions: ColorShare[]) {
+    setImages(chosen);
+    if (initial === undefined && suggestions.length > 0) {
+      setColors(suggestions.map((entry) => entry.colorId));
+      setShares(
+        new Map(suggestions.map((entry) => [entry.colorId, Math.round(entry.share * 100)])),
+      );
+    }
+  }
+
+  async function handlePhoto(file: Blob) {
+    const photo = ++latestPhoto.current;
+    const current = () => photo === latestPhoto.current;
+    setError(undefined);
+    setNotice(undefined);
+    setReview(undefined);
+    setWorking({ text: 'Das Foto wird verarbeitet …' });
+    try {
+      const analysis = await analyzePhoto(file, {
+        cutoutEnabled: await isAutoCutoutEnabled(),
+        askDownload: () =>
+          new Promise<boolean>((resolve) => {
+            setAskDownload({ answer: resolve });
+          }),
+        disableCutout: () => setAutoCutoutEnabled(false),
+        onStage: (text) => {
+          if (current()) {
+            setWorking({ text });
+          }
+        },
+        onDownloadProgress: (progress) => {
+          if (current()) {
+            setWorking((previous) => (previous ? { ...previous, progress } : previous));
+          }
+        },
+      });
+      if (!current()) {
+        return;
       }
-      return current.length < MAX_COLORS_PER_GARMENT ? [...current, id] : current;
-    });
+      setNotice(analysis.notice);
+      if (analysis.cutout) {
+        setReview(analysis);
+      } else {
+        accept(analysis.original, analysis.colors.original);
+      }
+    } catch (caught) {
+      if (current()) {
+        setError(errorMessage(caught));
+      }
+    } finally {
+      if (current()) {
+        setWorking(undefined);
+      }
+    }
+  }
+
+  async function chooseCutout(analysis: PhotoAnalysis) {
+    setWorking({ text: 'Das Bild wird übernommen …' });
+    try {
+      accept(await cutoutImages(analysis), analysis.colors.cutout);
+      setReview(undefined);
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setWorking(undefined);
+    }
   }
 
   async function save() {
@@ -118,6 +189,36 @@ export function GarmentForm({ initial, onSaved, onCancel }: GarmentFormProps) {
     }
   }
 
+  if (review) {
+    return (
+      <div className="form">
+        <header className="bar">
+          <button type="button" className="link" onClick={onCancel}>
+            Abbrechen
+          </button>
+          <h1 className="bar__title">Foto prüfen</h1>
+        </header>
+        {error !== undefined && (
+          <p className="note note--error" role="alert">
+            {error}
+          </p>
+        )}
+        <CutoutReview
+          analysis={review}
+          busy={working !== undefined}
+          onKeepCutout={() => {
+            void chooseCutout(review);
+          }}
+          onKeepOriginal={() => {
+            accept(review.original, review.colors.original);
+            setReview(undefined);
+          }}
+        />
+        {working && <p className="note">{working.text}</p>}
+      </div>
+    );
+  }
+
   return (
     <form
       className="form"
@@ -141,8 +242,28 @@ export function GarmentForm({ initial, onSaved, onCancel }: GarmentFormProps) {
             <p className="photo__empty">Foto freiwillig</p>
           )}
         </div>
-        <PhotoPicker onImages={setImages} onBusyChange={setProcessing} />
+        <PhotoPicker onFile={(file) => void handlePhoto(file)} disabled={working !== undefined} />
       </div>
+
+      <p className="note">Tipp: bei Tageslicht auf ruhigem Untergrund fotografieren.</p>
+      {working && (
+        <div className="working" role="status">
+          <p className="note">
+            {working.text}
+            {working.progress !== undefined &&
+              working.progress < 1 &&
+              ` ${String(Math.round(working.progress * 100))} %`}
+          </p>
+          {working.progress !== undefined && working.progress < 1 && (
+            <progress className="working__bar" value={working.progress} max={1} />
+          )}
+        </div>
+      )}
+      {notice !== undefined && (
+        <p className="note" role="status">
+          {notice}
+        </p>
+      )}
 
       <fieldset className="field">
         <legend className="field__label">Was ist es?</legend>
@@ -167,23 +288,7 @@ export function GarmentForm({ initial, onSaved, onCancel }: GarmentFormProps) {
         <legend className="field__label">
           Farben <span className="field__hint">(bis zu {MAX_COLORS_PER_GARMENT})</span>
         </legend>
-        <div className="swatches">
-          {COLORS.map((color) => (
-            <button
-              key={color.id}
-              type="button"
-              className="swatch"
-              aria-pressed={colors.includes(color.id)}
-              disabled={!colors.includes(color.id) && colors.length >= MAX_COLORS_PER_GARMENT}
-              onClick={() => {
-                toggleColor(color.id);
-              }}
-            >
-              <span className="swatch__color" style={{ backgroundColor: color.hex }} />
-              <span className="swatch__label">{color.label}</span>
-            </button>
-          ))}
-        </div>
+        <ColorChips selected={colors} shares={shares} onChange={setColors} />
       </fieldset>
 
       <fieldset className="field">
@@ -283,11 +388,28 @@ export function GarmentForm({ initial, onSaved, onCancel }: GarmentFormProps) {
         <button
           type="submit"
           className="button button--primary"
-          disabled={!complete || saving || processing}
+          disabled={!complete || saving || working !== undefined}
         >
-          {saving ? 'Wird gespeichert …' : processing ? 'Foto wird verarbeitet …' : 'Speichern'}
+          {saving ? 'Wird gespeichert …' : working ? 'Foto wird verarbeitet …' : 'Speichern'}
         </button>
       </div>
+      {askDownload && (
+        <ConfirmDialog
+          title="Hintergrund automatisch entfernen?"
+          message={`Für das automatische Freistellen werden einmalig ca. ${String(BACKGROUND_REMOVAL_DOWNLOAD_MB)} MB geladen. Jetzt laden?`}
+          confirmLabel="Jetzt laden"
+          cancelLabel="Ohne Freistellen"
+          tone="primary"
+          onCancel={() => {
+            askDownload.answer(false);
+            setAskDownload(undefined);
+          }}
+          onConfirm={() => {
+            askDownload.answer(true);
+            setAskDownload(undefined);
+          }}
+        />
+      )}
     </form>
   );
 }

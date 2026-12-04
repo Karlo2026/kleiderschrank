@@ -1,47 +1,37 @@
 import { useRef, useState } from 'react';
-import type { GarmentImages } from '../domain/model.ts';
 import { readClipboardImage } from '../images/clipboard.ts';
-import { processImageFile } from '../images/process.ts';
 import { errorMessage } from './errorMessage.ts';
 
-/** Foto aufnehmen, aus der Mediathek wählen oder aus der Zwischenablage einfügen. */
 interface PhotoPickerProps {
-  onImages: (images: GarmentImages) => void;
-  /** Meldet, ob gerade ein Foto verarbeitet wird (dann sollte noch nicht gespeichert werden). */
-  onBusyChange: (busy: boolean) => void;
+  /** Eine Bilddatei wurde gewählt, aufgenommen oder eingefügt. Verarbeitet wird sie von der Form. */
+  onFile: (file: Blob) => void;
+  disabled: boolean;
 }
 
-export function PhotoPicker({ onImages, onBusyChange }: PhotoPickerProps) {
-  const [busy, setBusy] = useState(false);
+/** Foto aufnehmen, aus der Mediathek wählen oder aus der Zwischenablage einfügen. */
+export function PhotoPicker({ onFile, disabled }: PhotoPickerProps) {
   const [error, setError] = useState<string>();
   const cameraInput = useRef<HTMLInputElement>(null);
   const libraryInput = useRef<HTMLInputElement>(null);
 
-  async function handle(read: () => Promise<Blob | undefined>) {
-    setBusy(true);
-    onBusyChange(true);
-    setError(undefined);
-    try {
-      const file = await read();
-      if (file) {
-        onImages(await processImageFile(file));
-      }
-    } catch (caught) {
-      setError(errorMessage(caught));
-    } finally {
-      setBusy(false);
-      onBusyChange(false);
+  function fromInput(input: HTMLInputElement | null) {
+    const file = input?.files?.[0];
+    if (input) {
+      input.value = '';
+    }
+    if (file) {
+      setError(undefined);
+      onFile(file);
     }
   }
 
-  function fromInput(input: HTMLInputElement | null) {
-    void handle(() => {
-      const file = input?.files?.[0];
-      if (input) {
-        input.value = '';
-      }
-      return Promise.resolve(file);
-    });
+  async function fromClipboard() {
+    setError(undefined);
+    try {
+      onFile(await readClipboardImage());
+    } catch (caught) {
+      setError(errorMessage(caught));
+    }
   }
 
   return (
@@ -50,7 +40,7 @@ export function PhotoPicker({ onImages, onBusyChange }: PhotoPickerProps) {
         <button
           type="button"
           className="button"
-          disabled={busy}
+          disabled={disabled}
           onClick={() => cameraInput.current?.click()}
         >
           Foto aufnehmen
@@ -58,7 +48,7 @@ export function PhotoPicker({ onImages, onBusyChange }: PhotoPickerProps) {
         <button
           type="button"
           className="button"
-          disabled={busy}
+          disabled={disabled}
           onClick={() => libraryInput.current?.click()}
         >
           Mediathek
@@ -66,8 +56,8 @@ export function PhotoPicker({ onImages, onBusyChange }: PhotoPickerProps) {
         <button
           type="button"
           className="button"
-          disabled={busy}
-          onClick={() => void handle(readClipboardImage)}
+          disabled={disabled}
+          onClick={() => void fromClipboard()}
         >
           Einfügen
         </button>
@@ -93,7 +83,6 @@ export function PhotoPicker({ onImages, onBusyChange }: PhotoPickerProps) {
           fromInput(libraryInput.current);
         }}
       />
-      {busy && <p className="note">Das Foto wird verarbeitet …</p>}
       {error !== undefined && (
         <p className="note note--error" role="alert">
           {error}

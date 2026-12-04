@@ -1,4 +1,4 @@
-import { ImageError } from '../images/process.ts';
+import { ImageError } from '../images/decode.ts';
 import { StorageError } from '../storage/errors.ts';
 
 /** Eine Meldung, die der Mensch versteht – bekannte Fehler bringen ihre eigene mit. */

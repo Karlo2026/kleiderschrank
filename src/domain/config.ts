@@ -164,3 +164,43 @@ export const BACKUP_MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 export const BACKUP_MAX_DATA_BYTES = 20 * 1024 * 1024;
 export const BACKUP_MAX_WEAR_ENTRIES = 100_000;
 export const BACKUP_MAX_OCCASIONS = 100;
+
+// Farberkennung
+
+/** Anzahl der Hauptfarben, die k-Means im Bild sucht. */
+export const COLOR_CLUSTERS = 4;
+/** Höchste Zahl an k-Means-Durchläufen. */
+export const COLOR_MAX_ITERATIONS = 12;
+/** Fester Startwert, damit die Erkennung für dasselbe Bild immer dasselbe ergibt. */
+export const COLOR_DETECTION_SEED = 7;
+/** Pixel mit kleinerem Alpha-Wert (0 bis 255) zählen nicht, sie gehören zum entfernten Hintergrund. */
+export const COLOR_MIN_ALPHA = 128;
+/** Ohne Freistellung zählt nur die Mitte des Bildes: dieser Anteil von Breite und Höhe. */
+export const COLOR_CENTER_SHARE = 0.6;
+/** Farben mit kleinerem Anteil am Bild werden nicht vorgeschlagen. */
+export const COLOR_MIN_SHARE = 0.15;
+/** Kantenlänge, auf die ein Bild für die Farberkennung verkleinert wird. */
+export const COLOR_SAMPLE_SIZE = 100;
+
+// Freistellen
+
+/** Unterordner der Seite, in dem Modell und WASM des Freistellens liegen (Build und Laufzeit). */
+export const BACKGROUND_REMOVAL_FOLDER = 'background-removal';
+/**
+ * Diese Ressourcen des Datenpakets liefert der Build aus: das kleine (quantisierte) Modell und die
+ * WASM-Datei, einmal mit SIMD und einmal ohne für ältere Geräte. Mehrfädige Varianten fehlen, weil
+ * GitHub Pages die dafür nötigen Kopfzeilen nicht setzen kann.
+ */
+export const BACKGROUND_REMOVAL_MODEL = '/models/small';
+export const BACKGROUND_REMOVAL_WASM = [
+  '/onnxruntime-web/ort-wasm-simd.wasm',
+  '/onnxruntime-web/ort-wasm.wasm',
+] as const;
+/** Name des Caches, in dem der Service Worker diese Dateien nach dem ersten Laden aufbewahrt. */
+export const BACKGROUND_REMOVAL_CACHE = 'background-removal';
+/** Nach so vielen Sekunden bricht das Freistellen ab, und es geht mit dem Original weiter. */
+export const BACKGROUND_REMOVAL_TIMEOUT_SECONDS = 60;
+/** Ungefähre Größe des einmaligen Downloads (Modell und WASM) für die Rückfrage, in Megabyte. */
+export const BACKGROUND_REMOVAL_DOWNLOAD_MB = 55;
+/** Ein Bild gilt als schon freigestellt, wenn mindestens so viele Pixel (Anteil) durchsichtig sind. */
+export const TRANSPARENT_PIXEL_SHARE = 0.02;

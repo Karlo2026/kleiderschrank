@@ -8,7 +8,14 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
 
 ## Stand
 
-- **Notizfeld** ([ADR 0009](docs/adr/0009-notizfeld.md)): Jedes Teil kann eine freiwillige Notiz
+- **Phase 8 „Automatisch freistellen und Farben erkennen“ fertig**
+  ([ADR 0010](docs/adr/0010-freistellen-und-farben.md)): Beim Erfassen entfernt die App den
+  Hintergrund des Fotos auf dem Gerät und schlägt die Farben vor (mit Anteil, änderbar). Vorschau
+  mit „Freigestellt“/„Original“ und „Passt“/„Original behalten“; schon freigestellte, eingefügte
+  Motive überspringen das Modell. Der Schalter „Automatisch freistellen“ in den Einstellungen kann
+  alles abschalten. Das Modell (ca. 55 MB) wird erst beim ersten Freistellen geladen und bleibt dann
+  im Cache, sodass es auch offline klappt. Lizenz der Freistell-Bibliothek: AGPL (siehe unten).
+- Notizfeld ([ADR 0009](docs/adr/0009-notizfeld.md)): Jedes Teil kann eine freiwillige Notiz
   haben, im Formular erfassbar und in der Detailansicht sichtbar.
 - Frühere Tage eintragen ([ADR 0008](docs/adr/0008-fruehere-tage.md)): Bei „Selbst wählen“
   gibt es ein Datumsfeld; eingetragen werden kann heute oder ein früherer Tag.
@@ -106,7 +113,21 @@ Die App liegt nach einem Push auf `main` unter
 Beim Öffnen holt die App eine neue Version im Hintergrund. Sie ist beim nächsten Start aktiv;
 schließe die App dazu einmal vollständig (im App-Wechsler nach oben wischen) und öffne sie neu.
 
-**Foto freistellen**
+**Foto freistellen und Farben**
 
-In der Fotos-App ein Foto öffnen, das Motiv gedrückt halten und „Kopieren“ wählen. Beim neuen Teil
-auf „Einfügen“ tippen. Das Motiv kommt auf einen hellen Hintergrund.
+Die App entfernt den Hintergrund selbst und schlägt die Farben vor; beides lässt sich vor dem
+Speichern ändern („Original behalten“, Farb-Chips antippen). Beim ersten Mal fragt sie, ob sie das
+Modell laden darf (einmalig ca. 55 MB, am besten im WLAN, vor dem ersten Gebrauch unterwegs). Danach
+klappt das Freistellen auch ohne Netz. Wer es nicht will, schaltet „Automatisch freistellen“ in den
+Einstellungen aus; dann wird nichts geladen. Fotos mit Kunstlicht und Schatten verfälschen die
+Farbvorschläge: am besten bei Tageslicht auf ruhigem Untergrund fotografieren.
+
+Ein in der Fotos-App freigestelltes Motiv geht weiterhin: Foto öffnen, Motiv gedrückt halten,
+„Kopieren“, beim neuen Teil auf „Einfügen“ tippen. Das braucht kein Modell.
+
+## Lizenz
+
+Das automatische Freistellen nutzt `@imgly/background-removal` samt Modell. Beide stehen unter der
+**GNU AGPL v3**. Das Repository ist öffentlich, der Quelltext der veröffentlichten App ist für jeden
+einsehbar. Wer die App weitergibt oder als Dienst anbietet, muss die AGPL für das Ganze beachten
+(Einzelheiten und Versionswahl: [ADR 0010](docs/adr/0010-freistellen-und-farben.md)).

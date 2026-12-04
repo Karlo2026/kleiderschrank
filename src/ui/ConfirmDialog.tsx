@@ -4,6 +4,10 @@ interface ConfirmDialogProps {
   title: string;
   message: string;
   confirmLabel: string;
+  /** Beschriftung des Abbrechen-Knopfes, Vorgabe „Abbrechen“. */
+  cancelLabel?: string;
+  /** `primary` für eine harmlose Bestätigung; Vorgabe `danger` (rot) für Löschen und Ersetzen. */
+  tone?: 'danger' | 'primary';
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -14,6 +18,8 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
+  cancelLabel = 'Abbrechen',
+  tone = 'danger',
   busy = false,
   onConfirm,
   onCancel,
@@ -37,9 +43,14 @@ export function ConfirmDialog({
       <p className="dialog__message">{message}</p>
       <div className="dialog__actions">
         <button type="button" className="button" onClick={onCancel} disabled={busy}>
-          Abbrechen
+          {cancelLabel}
         </button>
-        <button type="button" className="button button--danger" onClick={onConfirm} disabled={busy}>
+        <button
+          type="button"
+          className={tone === 'danger' ? 'button button--danger' : 'button button--primary'}
+          onClick={onConfirm}
+          disabled={busy}
+        >
           {confirmLabel}
         </button>
       </div>

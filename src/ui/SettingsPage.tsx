@@ -5,6 +5,7 @@ import {
   type StorageUsage,
 } from '../storage/persistence.ts';
 import { BackupPanel } from './BackupPanel.tsx';
+import { CutoutSwitch } from './CutoutSwitch.tsx';
 import { formatBytes } from './formatBytes.ts';
 import { OccasionsEditor } from './OccasionsEditor.tsx';
 
@@ -35,6 +36,9 @@ export function SettingsPage({ persistence }: { persistence: PersistenceState | 
         die Vorschläge.
       </p>
       <OccasionsEditor key={generation} />
+
+      <h2 className="page__heading">Fotos</h2>
+      <CutoutSwitch />
 
       <h2 className="page__heading">Backup</h2>
       <BackupPanel

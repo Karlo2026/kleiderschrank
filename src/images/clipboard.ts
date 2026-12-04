@@ -1,5 +1,5 @@
 // Liest ein Bild aus der Zwischenablage, z. B. ein in der Fotos-App freigestelltes Motiv.
-import { ImageError } from './process.ts';
+import { ImageError } from './decode.ts';
 
 const EMPTY =
   'In der Zwischenablage ist kein Bild. Halte in der Fotos-App ein Motiv gedrückt, wähle „Kopieren“ und tippe hier dann auf „Einfügen“.';

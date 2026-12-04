@@ -8,6 +8,8 @@ import {
   getLastBackupAt,
   isInstallHintDismissed,
   getLastOccasionId,
+  isAutoCutoutEnabled,
+  setAutoCutoutEnabled,
   setLastBackupAt,
   setLastOccasionId,
 } from './settings.ts';
@@ -74,6 +76,14 @@ describe('Anlässe', () => {
 });
 
 describe('Einstellungen', () => {
+  it('hat „Automatisch freistellen“ vorgegeben an und merkt sich die Wahl', async () => {
+    expect(await isAutoCutoutEnabled()).toBe(true);
+    await setAutoCutoutEnabled(false);
+    expect(await isAutoCutoutEnabled()).toBe(false);
+    await setAutoCutoutEnabled(true);
+    expect(await isAutoCutoutEnabled()).toBe(true);
+  });
+
   it('merkt sich, dass der Hinweis zum Home-Bildschirm weggetippt wurde', async () => {
     expect(await isInstallHintDismissed()).toBe(false);
     await dismissInstallHint();

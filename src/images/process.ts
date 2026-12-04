@@ -3,18 +3,8 @@
 import { FULL_MAX_EDGE, IMAGE_BACKGROUND, JPEG_QUALITY, THUMB_MAX_EDGE } from '../domain/config.ts';
 import type { GarmentImages } from '../domain/model.ts';
 import { validateImageFile } from '../domain/validate.ts';
+import { decodeImage, ImageError } from './decode.ts';
 import { fitWithin } from './dimensions.ts';
-
-/** Ein Bild konnte nicht verarbeitet werden. Die Meldung ist für Menschen gedacht. */
-export class ImageError extends Error {
-  constructor(message: string, options?: ErrorOptions) {
-    super(message, options);
-    this.name = 'ImageError';
-  }
-}
-
-const UNREADABLE =
-  'Dieses Bild kann nicht gelesen werden. Das Format wird vom Browser nicht unterstützt (z. B. manche HEIC-Dateien). Wähle ein anderes Foto oder kopiere das Motiv aus der Fotos-App.';
 
 /** Zeichnet die Quelle auf einen hellen Hintergrund (Transparenz wird dadurch aufgefüllt). */
 function draw(source: CanvasImageSource, width: number, height: number): HTMLCanvasElement {
@@ -54,24 +44,6 @@ function release(canvas: HTMLCanvasElement): void {
   canvas.height = 0;
 }
 
-function load(url: string): Promise<HTMLImageElement> {
-  // `onload` statt `decode()`: zuverlässiger, auch wenn die Seite gerade im Hintergrund ist.
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => {
-      if (image.naturalWidth === 0 || image.naturalHeight === 0) {
-        reject(new ImageError(UNREADABLE));
-      } else {
-        resolve(image);
-      }
-    };
-    image.onerror = () => {
-      reject(new ImageError(UNREADABLE));
-    };
-    image.src = url;
-  });
-}
-
 /**
  * Macht aus einer Bilddatei Vorschau (ca. 400 px) und große Ansicht (ca. 1200 px), beide JPEG.
  * Das Original wird nie gespeichert. Das große Foto wird direkt auf die Zielgröße gezeichnet und
@@ -83,9 +55,8 @@ export async function processImageFile(file: Blob): Promise<GarmentImages> {
   if (!check.ok) {
     throw new ImageError(check.error);
   }
-  const url = URL.createObjectURL(file);
+  const { image, dispose } = await decodeImage(file);
   try {
-    const image = await load(url);
     const fullSize = fitWithin(image.naturalWidth, image.naturalHeight, FULL_MAX_EDGE);
     const fullCanvas = draw(image, fullSize.width, fullSize.height);
     const full = await encode(fullCanvas);
@@ -96,6 +67,6 @@ export async function processImageFile(file: Blob): Promise<GarmentImages> {
     release(thumbCanvas);
     return { thumb, full };
   } finally {
-    URL.revokeObjectURL(url);
+    dispose();
   }
 }
