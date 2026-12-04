@@ -111,6 +111,13 @@ export function GarmentDetail({
         <dd>{WARMTH_BY_ID[garment.warmth].label}</dd>
       </dl>
 
+      {garment.notes !== undefined && (
+        <section className="detail__notes">
+          <h2 className="page__heading">Notiz</h2>
+          <p>{garment.notes}</p>
+        </section>
+      )}
+
       {error !== undefined && (
         <p className="note note--error" role="alert">
           {error}

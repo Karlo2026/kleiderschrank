@@ -8,7 +8,9 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
 
 ## Stand
 
-- **Frühere Tage eintragen** ([ADR 0008](docs/adr/0008-fruehere-tage.md)): Bei „Selbst wählen“
+- **Notizfeld** ([ADR 0009](docs/adr/0009-notizfeld.md)): Jedes Teil kann eine freiwillige Notiz
+  haben, im Formular erfassbar und in der Detailansicht sichtbar.
+- Frühere Tage eintragen ([ADR 0008](docs/adr/0008-fruehere-tage.md)): Bei „Selbst wählen“
   gibt es ein Datumsfeld; eingetragen werden kann heute oder ein früherer Tag.
 - Phase 7 „Feinschliff fürs iPhone“ fertig ([ADR 0007](docs/adr/0007-feinschliff-iphone.md)):
   Im Safari-Browser erklärt ein Hinweis, wie die App auf den Home-Bildschirm kommt und dass sie dort

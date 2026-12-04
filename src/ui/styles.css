@@ -864,3 +864,25 @@ button {
 .field--tight {
   margin: 0 0 12px;
 }
+
+.input--multiline {
+  min-height: 88px;
+  padding: 10px 12px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.detail__notes {
+  margin-bottom: 20px;
+}
+
+.detail__notes .page__heading {
+  margin: 0 0 6px;
+}
+
+.detail__notes p {
+  margin: 0;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

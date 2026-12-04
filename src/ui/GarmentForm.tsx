@@ -7,6 +7,7 @@ import {
   FORMALITY_LEVELS,
   MAX_COLORS_PER_GARMENT,
   MAX_NAME_LENGTH,
+  MAX_NOTES_LENGTH,
   WARMTH_LEVELS,
 } from '../domain/config.ts';
 import { garmentToInput } from '../domain/garment.ts';
@@ -40,6 +41,7 @@ export function GarmentForm({ initial, onSaved, onCancel }: GarmentFormProps) {
   const [formality, setFormality] = useState<Formality>(initial?.formality ?? DEFAULT_FORMALITY);
   const [warmth, setWarmth] = useState<Warmth>(initial?.warmth ?? 'medium');
   const [name, setName] = useState(initial?.name ?? '');
+  const [notes, setNotes] = useState(initial?.notes ?? '');
   const [favorite, setFavorite] = useState(initial?.favorite ?? false);
   const [images, setImages] = useState<GarmentImages>();
   const [existing, setExisting] = useState<GarmentImages>();
@@ -96,6 +98,12 @@ export function GarmentForm({ initial, onSaved, onCancel }: GarmentFormProps) {
       delete input.name;
     } else {
       input.name = trimmed;
+    }
+    const trimmedNotes = notes.trim();
+    if (trimmedNotes === '') {
+      delete input.notes;
+    } else {
+      input.notes = trimmedNotes;
     }
     setSaving(true);
     setError(undefined);
@@ -233,6 +241,22 @@ export function GarmentForm({ initial, onSaved, onCancel }: GarmentFormProps) {
           autoComplete="off"
           onChange={(event) => {
             setName(event.target.value);
+          }}
+        />
+      </div>
+
+      <div className="field">
+        <label className="field__label" htmlFor="garment-notes">
+          Notiz <span className="field__hint">(freiwillig)</span>
+        </label>
+        <textarea
+          id="garment-notes"
+          className="input input--multiline"
+          rows={3}
+          value={notes}
+          maxLength={MAX_NOTES_LENGTH}
+          onChange={(event) => {
+            setNotes(event.target.value);
           }}
         />
       </div>

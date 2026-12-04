@@ -22,8 +22,8 @@
 - **Formular in der Reihenfolge des Auftrags:** Foto (klein, oben), Kategorie, Farben (bis zu 3,
   weitere sind gesperrt), dann freiwillig Formalität, Wärme, Name, Lieblingsteil. Pflicht sind nur
   Kategorie und eine Farbe; Vorgaben sind Formalität „Leger“ (2) und Wärme „Mittel“. Die
-  Beschreibungen der Formalitätsstufen stehen in `config.ts`. Das Feld `notes` hat noch keine
-  Oberfläche; beim Ändern bleibt eine vorhandene Notiz erhalten.
+  Beschreibungen der Formalitätsstufen stehen in `config.ts`. Das Feld `notes` bekam später
+  eine Oberfläche ([ADR 0009](0009-notizfeld.md)).
 - **Schrank:** Raster mit 3 Spalten, neueste zuerst, Filter nach Kategorie, Lieblings-Stern auf der
   Kachel. Eine Kachel lädt ihr Vorschaubild erst, wenn sie fast im Bild ist (`IntersectionObserver`,
   600 px Vorlauf) und gibt es wieder frei, wenn sie weit weg scrollt; außerdem
