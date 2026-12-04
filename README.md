@@ -8,7 +8,9 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
 
 ## Stand
 
-- **Phase 7 „Feinschliff fürs iPhone“ fertig** ([ADR 0007](docs/adr/0007-feinschliff-iphone.md)):
+- **Frühere Tage eintragen** ([ADR 0008](docs/adr/0008-fruehere-tage.md)): Bei „Selbst wählen“
+  gibt es ein Datumsfeld; eingetragen werden kann heute oder ein früherer Tag.
+- Phase 7 „Feinschliff fürs iPhone“ fertig ([ADR 0007](docs/adr/0007-feinschliff-iphone.md)):
   Im Safari-Browser erklärt ein Hinweis, wie die App auf den Home-Bildschirm kommt und dass sie dort
   einen eigenen Speicher hat. Ein leerer Schrank zeigt eine kurze Anleitung. Kleine iPhones
   (667 pt Höhe), Tippflächen und „Bewegung reduzieren“ sind geprüft, der Produktions-Build läuft

@@ -860,3 +860,7 @@ button {
 .empty {
   margin-bottom: 16px;
 }
+
+.field--tight {
+  margin: 0 0 12px;
+}

@@ -19,3 +19,8 @@ export function localDateOf(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
+
+/** Liegt `date` nach `today`? Einträge fürs Tragen gibt es nur für heute und früher. */
+export function isAfterToday(date: string, today: string): boolean {
+  return daysBetween(today, date) > 0;
+}

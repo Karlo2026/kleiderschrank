@@ -12,7 +12,7 @@
   Vergessenheit).
 - **„Selbst wählen“** (Seite `ManualOutfit`): Teile im Raster antippen (höchstens 10, Filter nach
   Kategorie), „Für heute eintragen (n)“ speichert einen Eintrag mit Quelle `manual`. Auch hier
-  kommt oben „Rückgängig“. Eingetragen wird immer für heute.
+  kommt oben „Rückgängig“. Eingetragen wird zunächst immer für heute (frühere Tage: siehe [ADR 0008](0008-fruehere-tage.md)).
 - **Statistik** (`domain/stats.ts`, `garmentStats`): alle Teile, auf Wunsch einer Kategorie, nie
   getragene zuerst (die am längsten angelegten ganz oben), danach nach „Tage ungetragen“
   absteigend. Alles kommt aus `summarizeWear` (siehe ADR 0004); gespeichert wird nichts. Dasselbe
@@ -45,8 +45,8 @@ Keine neuen.
   Teile in den Einträgen (6); Verlauf zeigt beide Einträge; Löschen fragt nach und nennt die Folgen,
   danach stimmt die Summe (4).
 
-**Nicht geprüft:** Bedienung auf dem echten iPhone; ein Eintrag für einen früheren Tag ist nicht
-vorgesehen (es gibt keine Datumsauswahl, weil der Auftrag nur „heute“ nennt).
+**Nicht geprüft:** Bedienung auf dem echten iPhone; ein Eintrag für einen früheren Tag war in Phase 5 nicht
+vorgesehen (nachgerüstet in ADR 0008).
 
 ## Bekannte Punkte
 

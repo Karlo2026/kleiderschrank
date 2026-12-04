@@ -8,6 +8,7 @@ import { createWearEntry, deleteWearEntry } from '../storage/wearEntries.ts';
 import { BackupReminder } from './BackupReminder.tsx';
 import { errorMessage } from './errorMessage.ts';
 import { InstallHint } from './InstallHint.tsx';
+import { formatDay } from './formatDay.ts';
 import { GarmentThumb } from './GarmentThumb.tsx';
 import { ManualOutfit } from './ManualOutfit.tsx';
 import { useGarments } from './useGarments.ts';
@@ -105,7 +106,7 @@ export function TodayPage({
           setNotice({
             entryId: entry.id,
             key: undefined,
-            text: `Für heute eingetragen: ${String(entry.garmentIds.length)} Teile.`,
+            text: `${entry.date === today ? 'Für heute' : `Für ${formatDay(entry.date)}`} eingetragen: ${String(entry.garmentIds.length)} Teile.`,
           });
         }}
       />

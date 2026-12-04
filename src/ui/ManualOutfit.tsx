@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CATEGORIES, MAX_GARMENTS_PER_WEAR_ENTRY } from '../domain/config.ts';
 import { garmentTitle } from '../domain/garment.ts';
+import { isAfterToday } from '../domain/dates.ts';
 import type { Category, WearEntry } from '../domain/model.ts';
 import { createWearEntry } from '../storage/wearEntries.ts';
 import { errorMessage } from './errorMessage.ts';
@@ -9,7 +10,7 @@ import { CheckIcon } from './icons.tsx';
 import { useGarments } from './useGarments.ts';
 
 interface ManualOutfitProps {
-  /** Heutiges lokales Datum. */
+  /** Heutiges lokales Datum; spätere Tage lassen sich nicht eintragen. */
   today: string;
   onSaved: (entry: WearEntry) => void;
   onCancel: () => void;
@@ -20,8 +21,11 @@ export function ManualOutfit({ today, onSaved, onCancel }: ManualOutfitProps) {
   const { garments, error: loadError } = useGarments();
   const [selected, setSelected] = useState<string[]>([]);
   const [filter, setFilter] = useState<Category | 'all'>('all');
+  const [date, setDate] = useState(today);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
+
+  const dateInvalid = !/^\d{4}-\d{2}-\d{2}$/.test(date) || isAfterToday(date, today);
 
   const shown = [...(garments ?? [])]
     .reverse()
@@ -40,7 +44,7 @@ export function ManualOutfit({ today, onSaved, onCancel }: ManualOutfitProps) {
     setSaving(true);
     setError(undefined);
     try {
-      onSaved(await createWearEntry({ date: today, garmentIds: selected, source: 'manual' }));
+      onSaved(await createWearEntry({ date, garmentIds: selected, source: 'manual' }));
     } catch (caught) {
       setError(errorMessage(caught));
       setSaving(false);
@@ -55,7 +59,27 @@ export function ManualOutfit({ today, onSaved, onCancel }: ManualOutfitProps) {
         </button>
         <h1 className="bar__title">Selbst zusammengestellt</h1>
       </header>
-      <p className="note">Tippe die Teile an, die du heute anziehst.</p>
+      <div className="field field--tight">
+        <label className="field__label" htmlFor="wear-date">
+          Für welchen Tag?
+        </label>
+        <input
+          id="wear-date"
+          className="input"
+          type="date"
+          value={date}
+          max={today}
+          onChange={(event) => {
+            setDate(event.target.value);
+          }}
+        />
+        {dateInvalid && (
+          <p className="note note--error" role="alert">
+            Wähle heute oder einen früheren Tag.
+          </p>
+        )}
+      </div>
+      <p className="note">Tippe die Teile an, die du an diesem Tag angezogen hast.</p>
 
       <div className="chips chips--scroll" role="group" aria-label="Nach Art filtern">
         <button
@@ -122,14 +146,14 @@ export function ManualOutfit({ today, onSaved, onCancel }: ManualOutfitProps) {
         <button
           type="button"
           className="button button--primary"
-          disabled={selected.length === 0 || saving}
+          disabled={selected.length === 0 || saving || dateInvalid}
           onClick={() => {
             void save();
           }}
         >
           {selected.length === 0
             ? 'Wähle mindestens ein Teil'
-            : `Für heute eintragen (${String(selected.length)})`}
+            : `Eintragen (${String(selected.length)})`}
         </button>
       </div>
     </section>
