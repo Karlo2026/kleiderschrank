@@ -70,8 +70,8 @@ Regeln für die Abhängigkeiten zwischen den Ordnern. Setze sie mit ESLint `no-r
 
 ## 4. Sicherheit und Datenschutz
 
-- Kein Netzverkehr. Die App lädt nichts von fremden Servern: keine CDNs, keine Online-Schriften, keine Analyse-Werkzeuge. Schriften liegen lokal im Build (wie in Blanko über `@fontsource`) oder es sind Systemschriften.
-- Content Security Policy als `<meta>`-Tag, nur im Produktions-Build, weil der Vite-Dev-Server Inline-Skripte braucht. Ungefähr so: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`. Keine Inline-Skripte, auch die Service-Worker-Registrierung kommt aus einer eigenen Datei. Prüfe im Vorschau-Build, dass die Konsole keine CSP-Verstöße meldet.
+- Kein Netzverkehr. Die App lädt nichts von fremden Servern: keine CDNs, keine Online-Schriften, keine Analyse-Werkzeuge. Schriften liegen lokal im Build (wie in Blanko über `@fontsource`) oder es sind Systemschriften. Auch das Modell fürs automatische Freistellen (Phase 8) kommt von der eigenen Adresse.
+- Content Security Policy als `<meta>`-Tag, nur im Produktions-Build, weil der Vite-Dev-Server Inline-Skripte braucht. Ungefähr so: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`. `'wasm-unsafe-eval'` braucht WebAssembly; `blob:` bei `connect-src` und `worker-src` braucht die Freistell-Bibliothek, die ihre WASM-Datei und ihren Hilfsprozess als lokale `blob:`-Adressen lädt (kein Netzverkehr). `'unsafe-eval'` bleibt verboten: Abhängigkeiten, die Text als Code ausführen, werden beim Bauen ersetzt. Keine Inline-Skripte, auch die Service-Worker-Registrierung kommt aus einer eigenen Datei. Prüfe im Vorschau-Build, dass die Konsole keine CSP-Verstöße meldet.
 - Kein `dangerouslySetInnerHTML`, kein `innerHTML`, kein `eval`. Eigene Texte (Namen, Notizen) zeigt React nur als Text an.
 - Fotos ohne Metadaten: Jedes Bild wird über ein Canvas neu kodiert. Dabei fallen EXIF-Daten wie der GPS-Ort weg. Gespeichert wird nur das neu kodierte Bild, nie das Original.
 - Alles, was von außen kommt, wird geprüft:
@@ -165,7 +165,7 @@ Die Engine muss auch bei 50 Oberteilen, 30 Unterteilen, 15 Schuhen und 10 Überz
   - Heute: Vorschläge
   - Schrank: Raster aller Teile, Filter nach Kategorie
   - Statistik
-  - Einstellungen: Anlässe, Backup, Speicherstatus
+  - Einstellungen: Anlässe, Backup, Speicherstatus, Schalter „Automatisch freistellen“
 - Für eine Hand im Hochformat: Tippflächen mindestens 44 pt, gut lesbar auf iPhone-Größe, „Bewegung reduzieren“ wird beachtet.
 - Eigener, ruhiger Stil, der nicht nach KI-Vorlage aussieht: keine lila Verläufe, keine Glas-Effekte, keine Emojis als Icons. Die Fotos der Kleidung sind der Blickfang, die Oberfläche tritt zurück.
 - Sprache: alle Texte deutsch, kurz und freundlich, ohne Fachbegriffe.
@@ -195,13 +195,13 @@ Fertig, wenn: Alles ist mit `fake-indexeddb` getestet, die Prüffunktionen sind 
 ### Phase 3 – Erfassen und Schrank
 
 - Teil anlegen:
-  - Kamera, Mediathek oder Einfügen aus der Zwischenablage. So kann ich ein in der iOS-Fotos-App freigestelltes Motiv kopieren und hier einfügen. Das ist die Lösung fürs Freistellen im MVP.
+  - Kamera, Mediathek oder Einfügen aus der Zwischenablage. So kann ich auch ein in der iOS-Fotos-App freigestelltes Motiv kopieren und hier einfügen. Das App-eigene Freistellen und die Farberkennung kommen in Phase 8.
   - Bilder mit Transparenz werden auf einen hellen, ruhigen Hintergrund gesetzt.
 - Bilder verarbeiten in `images/`:
   - verkleinern auf `thumb` und `full`
   - neu kodieren, damit Metadaten wegfallen
   - auch sehr große Fotos (48 MP) dürfen Safari nicht zum Absturz bringen
-- Formular in dieser Reihenfolge: Kategorie, Farben, dann optional Formalität, Wärme, Name und Lieblingsteil. Pflicht sind nur Kategorie und eine Farbe. Ziel: ein Teil in unter 20 Sekunden erfassen.
+- Formular in dieser Reihenfolge (ab Phase 8 mit vorgeschlagenen Farben): Kategorie, Farben, dann optional Formalität, Wärme, Name und Lieblingsteil. Pflicht sind nur Kategorie und eine Farbe. Ziel: ein Teil in unter 20 Sekunden erfassen.
 - Schrank: Raster mit Vorschaubildern und Filter nach Kategorie. Detailansicht mit Bearbeiten, Löschen (mit Rückfrage) und Lieblings-Stern.
 
 Fertig, wenn: Ich kann Teile anlegen, ansehen, ändern und löschen, und das Raster bleibt mit 200 Teilen flüssig. ADR 0003.
@@ -248,12 +248,74 @@ Fertig, wenn: Export → alles löschen → Import ergibt exakt denselben Stand 
 
 Fertig, wenn: Alles aus Abschnitt 7 ist erfüllt und „Geprüft“ und „Nicht geprüft“ sind ehrlich dokumentiert.
 
+### Phase 8 – Automatisch freistellen und Farben erkennen
+
+Alles läuft weiterhin nur auf dem iPhone, kein Foto verlässt das Gerät.
+
+Ablauf beim Erfassen:
+
+1. Foto aus Kamera oder Mediathek, oder ein eingefügtes Bild.
+2. Verkleinern auf die `full`-Größe (Phase 3), bevor das Modell läuft. Das spart Zeit und Speicher und hilft bei 48-MP-Fotos.
+3. Freistellen. Eingefügte Bilder mit Transparenz, etwa aus der iOS-Fotos-App, sind schon freigestellt und überspringen diesen Schritt.
+4. Farben erkennen auf den freigestellten Pixeln.
+5. Vorschau:
+   - Umschalten zwischen „Freigestellt“ und „Original“.
+   - Zwei Knöpfe: „Passt“ und „Original behalten“.
+6. Formular:
+   - Die erkannten Farben sind als Chips vorausgewählt, mit Anteil, z. B. „Navy 70 %“.
+   - Antippen wählt ab, „+“ fügt eine Farbe aus der Palette hinzu.
+   - Danach kommt der Rest wie in Phase 3.
+7. Speichern über die vorhandene Bildverarbeitung: auf hellen Hintergrund setzen, neu kodieren (Metadaten fallen weg), `thumb` und `full` erzeugen.
+
+Regeln für den Ablauf:
+
+- Gespeichert wird nur, was ich bestätige: das gewählte Bild und die gewählten Farben. Erkennungsvorschläge und das Original werden nicht gespeichert. Das Datenmodell ändert sich dadurch nicht.
+- Bestehende Teile bleiben unverändert. Sie werden nicht automatisch neu verarbeitet.
+- Ein Teil zu erfassen dauert weiterhin unter 20 Sekunden (Abschnitt 10).
+
+Freistellen (`images/`):
+
+- Bibliothek: `@imgly/background-removal` mit dem kleinsten, quantisierten Modell. Die Lizenz ist AGPL; das Repo ist öffentlich, das passt. Sie steht in der ADR und im README.
+- Eigene Adresse statt fremdem Server:
+  - Standardmäßig lädt die Bibliothek Modell und WASM von einem fremden Server. Das ist abgestellt.
+  - Die Dateien stammen aus dem Datenpaket der Bibliothek, kommen in den Build und werden über `publicPath` von der eigenen Adresse geladen.
+  - Im Vorschau-Build zeigen die Netzwerk-Anfragen keine einzige Anfrage an eine fremde Adresse.
+- Erst bei Bedarf laden:
+  - Das Modell kommt nicht in den Precache, sonst dauert die erste Installation lange.
+  - Beim ersten Freistellen fragt die App einmalig: „Für das automatische Freistellen werden einmalig ca. 55 MB geladen. Jetzt laden?“ Während des Downloads zeigt sie den Fortschritt.
+  - Danach liegt das Modell im Cache (Workbox-Laufzeitregel mit CacheFirst). Das Freistellen funktioniert nach dem ersten Laden auch offline.
+- Das Freistellen blockiert die Oberfläche nicht (Worker, wie die Bibliothek es vorsieht).
+- Fehler und Abschalten:
+  - Bei Fehler, Zeitüberschreitung (Grenzwert in `config.ts`) oder zu wenig Speicher geht es mit dem Original weiter, mit einer kurzen Meldung. Speichern wird nie blockiert.
+  - In den Einstellungen gibt es den Schalter „Automatisch freistellen“ (Vorgabe: an). Ist er aus, wird das Modell nie geladen.
+- Abhängigkeiten: Jede neue steht mit Begründung in der ADR-Tabelle, auch die fest vorgegebene Version von `onnxruntime-web`.
+
+Farben erkennen:
+
+- Eine reine Funktion in `domain/`.
+  - Eingabe: RGBA-Pixel (`Uint8ClampedArray`, Breite, Höhe) und die Palette.
+  - Ausgabe: bis zu 3 Einträge `{ colorId, share }`, absteigend nach Anteil.
+- Pixel auswählen: Pixel mit Alpha < 128 werden ignoriert, also der entfernte Hintergrund. Ohne Freistellung zählt nur der mittlere Bildbereich; sein Anteil steht in `config.ts`.
+- Hauptfarben finden und zuordnen:
+  - Die Pixel werden nach Lab umgerechnet (sRGB, D65).
+  - k-Means mit k = 4 findet die Hauptfarben. Die Startpunkte kommen aus dem Zufallsgenerator mit Seed (Abschnitt 3), damit das Ergebnis immer gleich ist.
+  - Jede Hauptfarbe wird der nächsten Palettenfarbe nach Farbabstand (ΔE) zugeordnet. Die ADR begründet die gewählte ΔE-Formel. Gleiche Palettenfarben werden zusammengefasst.
+- Vorschläge: Anteile unter einer Schwelle (ca. 15 %, Wert in `config.ts`) fallen weg. Liegt keine Farbe über der Schwelle, wird die mit dem größten Anteil vorgeschlagen.
+- Palette: Die Farbwerte der Palette in `config.ts` sind zugleich die Referenzwerte für die Erkennung und so abgestimmt, dass typische Kleidungsfarben richtig landen (Jeansblau, Navy, Schwarz, Weiß, Beige). Es gibt keine zweite Liste.
+- Die Pixel holt `images/`: auf ca. 100 × 100 Pixel verkleinern, dann `getImageData`.
+- Tests: einfarbig Navy ergibt Navy mit ca. 100 %; 70 % Navy und 30 % Weiß ergibt beide Farben mit den richtigen Anteilen; ein transparenter Hintergrund hat keinen Einfluss; gleiche Eingabe ergibt gleiches Ergebnis; bei 100 × 100 Pixeln dauert die Erkennung deutlich unter 50 ms.
+- Grenze: Warmes Kunstlicht und Schatten verfälschen Farben. Deshalb sind die Chips nur Vorschläge, und der Erfassen-Dialog gibt den Hinweis „Tipp: bei Tageslicht auf ruhigem Untergrund fotografieren“.
+
+Fertig, wenn: Ein neues Teil wird automatisch freigestellt, die Farben sind vorgeschlagen, und ich kann beides vor dem Speichern ändern. Nach dem ersten Laden des Modells funktioniert das Erfassen samt Freistellen offline. Es gibt keine Anfrage an fremde Adressen und keinen CSP-Verstoß im Vorschau-Build. Bei abgeschaltetem Schalter, bei einem Fehler und bei eingefügten freigestellten Bildern funktioniert alles ohne Modell. Ein 48-MP-Foto bringt Safari nicht zum Absturz. Die echte Geschwindigkeit auf dem iPhone steht in der ADR unter „Nicht geprüft“. ADR 0010.
+
 ## 9. Ausdrücklich nicht im MVP
 
 Diese Punkte nicht bauen und auch nicht vorbereiten (keine leeren Schnittstellen dafür):
 
-- KI-Tagging
-- automatisches Freistellen im Browser
+- KI-Tagging, auch die Kategorie automatisch erkennen
+- Antippen zum Auswählen beim Freistellen (Interactive Segmenter)
+- Pinsel zum Nachbessern der Kante
+- vorhandene Teile nachträglich freistellen
 - Wetter-API
 - Swipe-Onboarding und lernendes Stilprofil
 - Wildcard-Outfit
@@ -267,7 +329,8 @@ Wichtig für später: Ein API-Schlüssel (z. B. fürs KI-Tagging) gehört nie in
 ## 10. Getroffene Annahmen (ich kann sie ändern)
 
 - Die App heißt vorerst „Kleiderschrank“ und liegt unter `karlo2026.github.io/kleiderschrank/`.
-- Erfassen soll pro Teil unter 20 Sekunden dauern, deshalb sind nur Kategorie und Farbe Pflicht.
+- Erfassen soll pro Teil unter 20 Sekunden dauern, deshalb sind nur Kategorie und Farbe Pflicht. Der einmalige Download des Freistell-Modells zählt dabei nicht mit.
 - Die Farbregeln sind locker (Abschnitt 6) und lassen sich über die Gewichte in `config.ts` nachschärfen.
+- Die erkannten Farben sind nur Vorschläge, weil Kunstlicht und Schatten sie verfälschen. Das Freistellen ist ein Vorschlag, den ich mit „Original behalten“ übergehen kann.
 - Ein Stilprofil gibt es im MVP nur als Lieblingsteile, Formalität und Anlässe.
 - Nur iPhone bzw. Safari ist Pflicht. Andere Browser sollen funktionieren, werden aber nicht gezielt getestet.
