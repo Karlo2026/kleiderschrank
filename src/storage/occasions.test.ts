@@ -4,7 +4,9 @@ import { db } from './db.ts';
 import { StorageError } from './errors.ts';
 import { createOccasion, deleteOccasion, listOccasions, updateOccasion } from './occasions.ts';
 import {
+  dismissInstallHint,
   getLastBackupAt,
+  isInstallHintDismissed,
   getLastOccasionId,
   setLastBackupAt,
   setLastOccasionId,
@@ -72,6 +74,12 @@ describe('Anlässe', () => {
 });
 
 describe('Einstellungen', () => {
+  it('merkt sich, dass der Hinweis zum Home-Bildschirm weggetippt wurde', async () => {
+    expect(await isInstallHintDismissed()).toBe(false);
+    await dismissInstallHint();
+    expect(await isInstallHintDismissed()).toBe(true);
+  });
+
   it('merkt sich den letzten Anlass', async () => {
     expect(await getLastOccasionId()).toBeUndefined();
     await setLastOccasionId('abc');

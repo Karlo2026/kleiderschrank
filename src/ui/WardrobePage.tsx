@@ -113,11 +113,20 @@ export function WardrobePage() {
       </div>
 
       {garments !== undefined && shown.length === 0 && (
-        <p className="page__hint">
-          {garments.length === 0
-            ? 'Hier ist noch nichts. Tippe oben auf „Hinzufügen“, um dein erstes Teil zu erfassen.'
-            : 'In dieser Auswahl ist nichts.'}
-        </p>
+        <div className="empty">
+          <p className="page__hint">
+            {garments.length === 0
+              ? 'Hier ist noch nichts. Tippe oben auf „Hinzufügen“, um dein erstes Teil zu erfassen.'
+              : 'In dieser Auswahl ist nichts.'}
+          </p>
+          {garments.length === 0 && (
+            <p className="note">
+              Tipp: Fotografiere ein Teil vor ruhigem Hintergrund. Noch schöner wird es
+              freigestellt: Halte in der Fotos-App das Motiv gedrückt, wähle „Kopieren“ und tippe
+              beim neuen Teil auf „Einfügen“.
+            </p>
+          )}
+        </div>
       )}
 
       <ul className="grid">

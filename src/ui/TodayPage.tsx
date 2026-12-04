@@ -7,6 +7,7 @@ import { getLastOccasionId, setLastOccasionId } from '../storage/settings.ts';
 import { createWearEntry, deleteWearEntry } from '../storage/wearEntries.ts';
 import { BackupReminder } from './BackupReminder.tsx';
 import { errorMessage } from './errorMessage.ts';
+import { InstallHint } from './InstallHint.tsx';
 import { GarmentThumb } from './GarmentThumb.tsx';
 import { ManualOutfit } from './ManualOutfit.tsx';
 import { useGarments } from './useGarments.ts';
@@ -31,7 +32,11 @@ interface Notice {
 }
 
 /** Heute: Anlass und Temperatur wählen, drei Vorschläge ansehen, eintragen, neue Vorschläge holen. */
-export function TodayPage({ onOpenSettings }: { onOpenSettings: () => void }) {
+export function TodayPage({
+  onNavigate,
+}: {
+  onNavigate: (section: 'wardrobe' | 'settings') => void;
+}) {
   const { garments, error: garmentsError } = useGarments();
   const { occasions, error: occasionsError } = useOccasions();
   const { entries, error: entriesError, reload: reloadEntries } = useWearEntries();
@@ -122,7 +127,34 @@ export function TodayPage({ onOpenSettings }: { onOpenSettings: () => void }) {
         </button>
       </header>
 
-      <BackupReminder onOpenSettings={onOpenSettings} />
+      <InstallHint />
+      <BackupReminder
+        onOpenSettings={() => {
+          onNavigate('settings');
+        }}
+      />
+
+      {garments?.length === 0 && (
+        <div className="welcome">
+          <h2 className="welcome__title">Willkommen in deinem Kleiderschrank</h2>
+          <ol className="welcome__steps">
+            <li>Fotografiere deine Kleidung im Schrank, Teil für Teil.</li>
+            <li>Hier bekommst du dann Vorschläge für jeden Anlass.</li>
+            <li>
+              Trage ein, was du anziehst, damit lange nicht getragene Teile wieder auftauchen.
+            </li>
+          </ol>
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={() => {
+              onNavigate('wardrobe');
+            }}
+          >
+            Erstes Teil erfassen
+          </button>
+        </div>
+      )}
 
       {error !== undefined && (
         <p className="note note--error" role="alert">
@@ -152,7 +184,7 @@ export function TodayPage({ onOpenSettings }: { onOpenSettings: () => void }) {
         </div>
       )}
 
-      {occasions && occasion && (
+      {occasions && occasion && garments?.length !== 0 && (
         <>
           <div className="chips chips--scroll" role="group" aria-label="Anlass">
             {occasions.map((entry) => (
@@ -190,11 +222,12 @@ export function TodayPage({ onOpenSettings }: { onOpenSettings: () => void }) {
         </>
       )}
 
-      {suggestions?.problems.map((problem) => (
-        <p key={problem} className="note">
-          {problem}
-        </p>
-      ))}
+      {garments?.length !== 0 &&
+        suggestions?.problems.map((problem) => (
+          <p key={problem} className="note">
+            {problem}
+          </p>
+        ))}
 
       <ol className="outfits">
         {suggestions?.outfits.map((outfit, index) => {

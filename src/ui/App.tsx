@@ -48,16 +48,10 @@ export function App() {
   return (
     <div className="app">
       <main className="app__main">
+        {active.id === 'today' && <TodayPage onNavigate={setActiveId} />}
         {active.id === 'wardrobe' && <WardrobePage />}
-        {active.id === 'settings' && <SettingsPage persistence={persistence} />}
-        {active.id === 'today' && (
-          <TodayPage
-            onOpenSettings={() => {
-              setActiveId('settings');
-            }}
-          />
-        )}
         {active.id === 'stats' && <StatsPage />}
+        {active.id === 'settings' && <SettingsPage persistence={persistence} />}
       </main>
       <nav className="tabbar" aria-label="Bereiche">
         {SECTIONS.map((section) => (

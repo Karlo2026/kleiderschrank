@@ -8,7 +8,12 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
 
 ## Stand
 
-- **Phase 6 „Backup und Datenpflege“ fertig** ([ADR 0006](docs/adr/0006-backup-und-datenpflege.md)):
+- **Phase 7 „Feinschliff fürs iPhone“ fertig** ([ADR 0007](docs/adr/0007-feinschliff-iphone.md)):
+  Im Safari-Browser erklärt ein Hinweis, wie die App auf den Home-Bildschirm kommt und dass sie dort
+  einen eigenen Speicher hat. Ein leerer Schrank zeigt eine kurze Anleitung. Kleine iPhones
+  (667 pt Höhe), Tippflächen und „Bewegung reduzieren“ sind geprüft, der Produktions-Build läuft
+  vollständig offline. **Alle sieben Phasen sind abgeschlossen.**
+- Phase 6 „Backup und Datenpflege“ fertig ([ADR 0006](docs/adr/0006-backup-und-datenpflege.md)):
   In den Einstellungen erstellst du ein Backup als ZIP (Daten und Fotos) und gibst es über das
   Teilen-Menü aus; „Backup einspielen“ prüft die Datei streng, fragt nach und ersetzt den Stand
   ganz oder gar nicht. Die Einstellungen zeigen den belegten Platz, „Heute“ erinnert nach 30 Tagen
@@ -37,7 +42,6 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
   zeigt die vier leeren Bereiche (Heute, Schrank, Statistik, Einstellungen) und läuft nach dem
   ersten Laden offline. Schichtregeln, Content Security Policy und der Veröffentlichungs-Workflow
   stehen.
-- Als Nächstes: Phase 7 „Feinschliff fürs iPhone“.
 
 ## Befehle
 
@@ -73,11 +77,32 @@ Regeln.
 
 Die App liegt nach einem Push auf `main` unter
 `https://karlo2026.github.io/kleiderschrank/` (GitHub Pages, Workflow
-`.github/workflows/pages.yml`).
+`.github/workflows/pages.yml`: erst `npm audit` und Tests, dann Build und Veröffentlichung).
 
-1. Die Adresse in **Safari** öffnen.
-2. Teilen-Symbol antippen, **„Zum Home-Bildschirm“** wählen.
-3. Die App vom Home-Bildschirm aus starten. Nach dem ersten Laden funktioniert sie auch ohne Netz.
+**Installieren**
 
-Die Home-Bildschirm-App hat einen **eigenen Speicher**, getrennt von Safari: Teile, die du im
-Browser-Tab anlegst, erscheinen dort nicht. Lege deshalb alles erst in der Home-Bildschirm-App an.
+1. Die Adresse in **Safari** öffnen (nicht in einer anderen App).
+2. Unten auf das Teilen-Symbol tippen, **„Zum Home-Bildschirm“** wählen und bestätigen.
+3. Die App ab jetzt **vom Home-Bildschirm** starten. Beim ersten Öffnen lädt sie sich komplett
+   ins Gerät; danach funktioniert sie auch ohne Netz.
+
+**Wichtig zum Speicher**
+
+- Alles bleibt auf dem Gerät. Es gibt keinen Server und kein Konto, kein Foto verlässt das Handy.
+- Die Home-Bildschirm-App hat einen **eigenen Speicher**, getrennt von Safari. Was du im
+  Browser-Tab anlegst, erscheint dort nicht. Lege deshalb alles erst in der Home-Bildschirm-App an.
+  Wer doch zuerst im Browser angefangen hat, nimmt ein Backup im Browser (Einstellungen → Backup
+  erstellen) und spielt es in der Home-Bildschirm-App ein (Backup einspielen).
+- Wird die App vom Home-Bildschirm gelöscht, sind die Daten weg. Mach regelmäßig ein **Backup**
+  (Einstellungen → Backup erstellen → „Sichern oder teilen“ → „In Dateien sichern“, z. B. in iCloud
+  Drive). Nach 30 Tagen ohne Backup erinnert die App auf „Heute“.
+
+**Neue Version**
+
+Beim Öffnen holt die App eine neue Version im Hintergrund. Sie ist beim nächsten Start aktiv;
+schließe die App dazu einmal vollständig (im App-Wechsler nach oben wischen) und öffne sie neu.
+
+**Foto freistellen**
+
+In der Fotos-App ein Foto öffnen, das Motiv gedrückt halten und „Kopieren“ wählen. Beim neuen Teil
+auf „Einfügen“ tippen. Das Motiv kommt auf einen hellen Hintergrund.

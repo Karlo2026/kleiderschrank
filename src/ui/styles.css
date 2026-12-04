@@ -825,3 +825,38 @@ button {
   flex: none;
   white-space: nowrap;
 }
+
+/* Hinweis zum Home-Bildschirm und Willkommen */
+.hint,
+.welcome {
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-dim);
+}
+
+.hint__title,
+.welcome__title {
+  margin: 0 0 8px;
+  font-family: ui-serif, 'New York', Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.hint__steps,
+.welcome__steps {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.hint__note {
+  margin: 0 0 12px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.empty {
+  margin-bottom: 16px;
+}

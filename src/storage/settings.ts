@@ -4,6 +4,7 @@ import { guarded } from './errors.ts';
 
 export const LAST_OCCASION_KEY = 'lastOccasionId';
 const LAST_BACKUP_KEY = 'lastBackupAt';
+const INSTALL_HINT_KEY = 'installHintDismissed';
 
 /** Der zuletzt gewählte Anlass, falls die App sich einen gemerkt hat. */
 export function getLastOccasionId(): Promise<string | undefined> {
@@ -24,5 +25,16 @@ export function getLastBackupAt(): Promise<string | undefined> {
 export function setLastBackupAt(timestamp: string): Promise<void> {
   return guarded(async () => {
     await db.settings.put({ key: LAST_BACKUP_KEY, value: timestamp });
+  });
+}
+
+/** Ob der Hinweis „Zum Home-Bildschirm hinzufügen“ schon weggetippt wurde (gilt nur für diesen Speicher). */
+export function isInstallHintDismissed(): Promise<boolean> {
+  return guarded(async () => (await db.settings.get(INSTALL_HINT_KEY)) !== undefined);
+}
+
+export function dismissInstallHint(): Promise<void> {
+  return guarded(async () => {
+    await db.settings.put({ key: INSTALL_HINT_KEY, value: '1' });
   });
 }
