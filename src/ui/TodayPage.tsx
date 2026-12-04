@@ -5,6 +5,7 @@ import type { Outfit, Temperature } from '../domain/model.ts';
 import { defaultTemperature, suggestOutfits } from '../domain/outfits.ts';
 import { getLastOccasionId, setLastOccasionId } from '../storage/settings.ts';
 import { createWearEntry, deleteWearEntry } from '../storage/wearEntries.ts';
+import { BackupReminder } from './BackupReminder.tsx';
 import { errorMessage } from './errorMessage.ts';
 import { GarmentThumb } from './GarmentThumb.tsx';
 import { ManualOutfit } from './ManualOutfit.tsx';
@@ -30,7 +31,7 @@ interface Notice {
 }
 
 /** Heute: Anlass und Temperatur wählen, drei Vorschläge ansehen, eintragen, neue Vorschläge holen. */
-export function TodayPage() {
+export function TodayPage({ onOpenSettings }: { onOpenSettings: () => void }) {
   const { garments, error: garmentsError } = useGarments();
   const { occasions, error: occasionsError } = useOccasions();
   const { entries, error: entriesError, reload: reloadEntries } = useWearEntries();
@@ -120,6 +121,8 @@ export function TodayPage() {
           Selbst wählen
         </button>
       </header>
+
+      <BackupReminder onOpenSettings={onOpenSettings} />
 
       {error !== undefined && (
         <p className="note note--error" role="alert">

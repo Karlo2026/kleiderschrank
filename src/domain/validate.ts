@@ -1,6 +1,10 @@
 // Handgeschriebene Prüfungen für alles, was von außen kommt (Eingaben, Datenbank, später Backup).
 // Strenge Regeln: jedes Feld wird geprüft, unbekannte Felder werden abgelehnt.
 import {
+  BACKUP_MAX_GARMENTS,
+  BACKUP_MAX_OCCASIONS,
+  BACKUP_MAX_WEAR_ENTRIES,
+  BACKUP_SCHEMA_VERSION,
   CATEGORIES,
   COLORS,
   FORMALITY_LEVELS,
@@ -14,6 +18,7 @@ import {
   WEAR_SOURCES,
 } from './config.ts';
 import type {
+  BackupData,
   Garment,
   GarmentImage,
   GarmentImages,
@@ -282,4 +287,121 @@ export function validateImageFile(file: { type: string; size: number }): Result<
     return { ok: false, error: `Das Bild ist zu groß (höchstens ${String(megabytes)} MB).` };
   }
   return { ok: true, value: true };
+}
+
+/** Prüft, ob die ersten Bytes zu einem JPEG-Bild passen. */
+export function looksLikeJpeg(bytes: Uint8Array): boolean {
+  return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+}
+
+const BACKUP_KEYS = [
+  'schemaVersion',
+  'exportedAt',
+  'garments',
+  'imageGarmentIds',
+  'wearEntries',
+  'occasions',
+  'lastOccasionId',
+] as const;
+
+/** Liest eine Liste von Datensätzen und nennt bei einem Fehler, der wievielte falsch ist. */
+function records<T>(
+  fields: Fields,
+  key: string,
+  label: string,
+  max: number,
+  validateItem: (item: unknown) => Result<T>,
+): T[] {
+  const value = fields[key];
+  if (!Array.isArray(value) || value.length > max) {
+    throw new Invalid(`„${key}“ muss eine Liste mit höchstens ${String(max)} Einträgen sein.`);
+  }
+  return (value as unknown[]).map((item, index) => {
+    const result = validateItem(item);
+    if (!result.ok) {
+      throw new Invalid(`${label} ${String(index + 1)}: ${result.error}`);
+    }
+    return result.value;
+  });
+}
+
+function requireUnique(ids: readonly string[], label: string): Set<string> {
+  const set = new Set(ids);
+  if (set.size !== ids.length) {
+    throw new Invalid(`${label} kommen doppelt vor.`);
+  }
+  return set;
+}
+
+/** Prüft den Inhalt von `data.json` eines Backups streng: Version, jedes Feld, keine unbekannten Felder. */
+export function validateBackupData(value: unknown): Result<BackupData> {
+  return attempt('Backup', () => {
+    const fields = record(value, BACKUP_KEYS);
+    const version = fields['schemaVersion'];
+    if (
+      typeof version === 'number' &&
+      Number.isInteger(version) &&
+      version > BACKUP_SCHEMA_VERSION
+    ) {
+      throw new Invalid('Das Backup stammt aus einer neueren Version der App.');
+    }
+    if (version !== BACKUP_SCHEMA_VERSION) {
+      throw new Invalid('Die Version des Backups ist unbekannt.');
+    }
+    const garments = records(fields, 'garments', 'Teil', BACKUP_MAX_GARMENTS, validateGarment);
+    const garmentIds = requireUnique(
+      garments.map((garment) => garment.id),
+      'Teile',
+    );
+    const imageValue = fields['imageGarmentIds'];
+    if (!Array.isArray(imageValue) || imageValue.length > BACKUP_MAX_GARMENTS) {
+      throw new Invalid('„imageGarmentIds“ muss eine Liste von Kennungen sein.');
+    }
+    const imageGarmentIds = (imageValue as unknown[]).map((item) => uuid(item, 'imageGarmentIds'));
+    requireUnique(imageGarmentIds, 'Bilder');
+    if (imageGarmentIds.some((id) => !garmentIds.has(id))) {
+      throw new Invalid('Es gibt Bilder zu einem Teil, das nicht im Backup steht.');
+    }
+    const wearEntries = records(
+      fields,
+      'wearEntries',
+      'Eintrag',
+      BACKUP_MAX_WEAR_ENTRIES,
+      validateWearEntry,
+    );
+    requireUnique(
+      wearEntries.map((entry) => entry.id),
+      'Einträge',
+    );
+    const occasions = records(
+      fields,
+      'occasions',
+      'Anlass',
+      BACKUP_MAX_OCCASIONS,
+      validateOccasion,
+    );
+    if (occasions.length === 0) {
+      throw new Invalid('Das Backup enthält keinen Anlass.');
+    }
+    const occasionIds = requireUnique(
+      occasions.map((occasion) => occasion.id),
+      'Anlässe',
+    );
+    const data: BackupData = {
+      schemaVersion: BACKUP_SCHEMA_VERSION,
+      exportedAt: timestamp(fields, 'exportedAt'),
+      garments,
+      imageGarmentIds,
+      wearEntries,
+      occasions,
+    };
+    if (fields['lastOccasionId'] !== undefined) {
+      const last = uuid(fields['lastOccasionId'], 'lastOccasionId');
+      if (!occasionIds.has(last)) {
+        throw new Invalid('Der zuletzt gewählte Anlass steht nicht im Backup.');
+      }
+      data.lastOccasionId = last;
+    }
+    return data;
+  });
 }

@@ -8,7 +8,12 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
 
 ## Stand
 
-- **Phase 5 „Tragen und Statistik“ fertig** ([ADR 0005](docs/adr/0005-tragen-und-statistik.md)):
+- **Phase 6 „Backup und Datenpflege“ fertig** ([ADR 0006](docs/adr/0006-backup-und-datenpflege.md)):
+  In den Einstellungen erstellst du ein Backup als ZIP (Daten und Fotos) und gibst es über das
+  Teilen-Menü aus; „Backup einspielen“ prüft die Datei streng, fragt nach und ersetzt den Stand
+  ganz oder gar nicht. Die Einstellungen zeigen den belegten Platz, „Heute“ erinnert nach 30 Tagen
+  ohne Backup.
+- Phase 5 „Tragen und Statistik“ fertig ([ADR 0005](docs/adr/0005-tragen-und-statistik.md)):
   Ein Vorschlag lässt sich mit „Das ziehe ich an“ eintragen, eigene Outfits mit „Selbst wählen“;
   „Rückgängig“ nimmt den letzten Eintrag zurück. Die Statistik zeigt alle Teile nach Tagen
   ungetragen (nie getragene zuerst) mit Anzahl und Kategorie-Filter, der Verlauf listet die
@@ -32,7 +37,7 @@ Regeln und Phasenplan: [Auftrag](docs/auftrag.md).
   zeigt die vier leeren Bereiche (Heute, Schrank, Statistik, Einstellungen) und läuft nach dem
   ersten Laden offline. Schichtregeln, Content Security Policy und der Veröffentlichungs-Workflow
   stehen.
-- Als Nächstes: Phase 6 „Backup und Datenpflege“.
+- Als Nächstes: Phase 7 „Feinschliff fürs iPhone“.
 
 ## Befehle
 

@@ -3,7 +3,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from './db.ts';
 import { StorageError } from './errors.ts';
 import { createOccasion, deleteOccasion, listOccasions, updateOccasion } from './occasions.ts';
-import { getLastOccasionId, setLastOccasionId } from './settings.ts';
+import {
+  getLastBackupAt,
+  getLastOccasionId,
+  setLastBackupAt,
+  setLastOccasionId,
+} from './settings.ts';
 import { resetDatabase } from './testData.ts';
 
 beforeEach(resetDatabase);
@@ -74,5 +79,11 @@ describe('Einstellungen', () => {
     await setLastOccasionId('def');
     expect(await getLastOccasionId()).toBe('def');
     expect(await db.settings.count()).toBe(1);
+  });
+
+  it('merkt sich das Datum des letzten Backups', async () => {
+    expect(await getLastBackupAt()).toBeUndefined();
+    await setLastBackupAt('2026-12-03T12:00:00.000Z');
+    expect(await getLastBackupAt()).toBe('2026-12-03T12:00:00.000Z');
   });
 });

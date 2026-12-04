@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { requestPersistentStorage } from './persistence.ts';
+import { getStorageUsage, requestPersistentStorage } from './persistence.ts';
 
 function stubStorage(storage: {
   persisted: () => Promise<boolean>;
@@ -40,5 +40,25 @@ describe('requestPersistentStorage', () => {
     expect(await requestPersistentStorage()).toBe('unsupported');
     vi.stubGlobal('navigator', undefined);
     expect(await requestPersistentStorage()).toBe('unsupported');
+  });
+});
+
+describe('getStorageUsage', () => {
+  it('gibt belegten und verfügbaren Platz zurück', async () => {
+    vi.stubGlobal('navigator', {
+      storage: { estimate: () => Promise.resolve({ usage: 1000, quota: 50000 }) },
+    });
+    expect(await getStorageUsage()).toEqual({ usage: 1000, quota: 50000 });
+  });
+
+  it('gibt nichts zurück, wenn der Browser es nicht kann oder nicht verrät', async () => {
+    vi.stubGlobal('navigator', {});
+    expect(await getStorageUsage()).toBeUndefined();
+    vi.stubGlobal('navigator', { storage: { estimate: () => Promise.resolve({}) } });
+    expect(await getStorageUsage()).toBeUndefined();
+    vi.stubGlobal('navigator', { storage: { estimate: () => Promise.reject(new Error('x')) } });
+    expect(await getStorageUsage()).toBeUndefined();
+    vi.stubGlobal('navigator', undefined);
+    expect(await getStorageUsage()).toBeUndefined();
   });
 });

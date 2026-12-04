@@ -108,3 +108,25 @@ export interface Suggestions {
   outfits: Outfit[];
   problems: string[];
 }
+
+/** Der Inhalt von `data.json` in einem Backup. Die Bilder liegen als eigene Dateien im ZIP. */
+export interface BackupData {
+  schemaVersion: number;
+  /** Zeitpunkt des Exports (ISO-8601, UTC). */
+  exportedAt: string;
+  garments: Garment[];
+  /** Kennungen der Teile, zu denen es Bilder im ZIP gibt. */
+  imageGarmentIds: string[];
+  wearEntries: WearEntry[];
+  occasions: Occasion[];
+  /** Der zuletzt gewählte Anlass, falls einer gemerkt war. */
+  lastOccasionId?: string;
+}
+
+/** Warum die App an ein Backup erinnert. */
+export interface BackupReminder {
+  /** `never`: noch nie gesichert; `old`: das letzte Backup ist zu alt. */
+  kind: 'never' | 'old';
+  /** Tage seit dem letzten Backup, bei `never` seit dem ältesten Teil. */
+  days: number;
+}

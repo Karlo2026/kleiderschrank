@@ -16,3 +16,23 @@ export async function requestPersistentStorage(): Promise<PersistenceState> {
     return 'not-persistent';
   }
 }
+
+export interface StorageUsage {
+  /** Belegte Bytes (Schätzung des Browsers). */
+  usage: number;
+  /** Verfügbare Bytes insgesamt (Schätzung). */
+  quota: number;
+}
+
+/** Wie viel Platz die App belegt, soweit der Browser das schätzen kann. */
+export async function getStorageUsage(): Promise<StorageUsage | undefined> {
+  if (typeof navigator === 'undefined' || !('storage' in navigator)) {
+    return undefined;
+  }
+  try {
+    const { usage, quota } = await navigator.storage.estimate();
+    return usage === undefined || quota === undefined ? undefined : { usage, quota };
+  } catch {
+    return undefined;
+  }
+}

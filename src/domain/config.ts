@@ -147,3 +147,20 @@ export const OUTFIT_WEIGHTS = {
   /** Kleiner Zufallsanteil je Teil aus dem Seed: entscheidet bei Gleichstand und sorgt für Abwechslung. */
   jitter: 0.35,
 } as const;
+
+// Backup
+
+/** Version des Backup-Formats in `data.json`. Ein Backup mit anderer Version wird abgelehnt. */
+export const BACKUP_SCHEMA_VERSION = 1;
+/** Nach so vielen Tagen ohne Backup erinnert die App. */
+export const BACKUP_REMINDER_DAYS = 30;
+/** Grenzen gegen ZIP-Bomben und kaputte Dateien beim Einlesen. */
+export const BACKUP_MAX_GARMENTS = 2000;
+/** Jedes Teil hat höchstens zwei Bilddateien, dazu kommt `data.json`. */
+export const BACKUP_MAX_FILES = 2 * BACKUP_MAX_GARMENTS + 1;
+export const BACKUP_MAX_ZIP_BYTES = 300 * 1024 * 1024;
+export const BACKUP_MAX_UNPACKED_BYTES = 500 * 1024 * 1024;
+export const BACKUP_MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+export const BACKUP_MAX_DATA_BYTES = 20 * 1024 * 1024;
+export const BACKUP_MAX_WEAR_ENTRIES = 100_000;
+export const BACKUP_MAX_OCCASIONS = 100;

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { GarmentInput, WearEntryInput } from './model.ts';
 import {
+  looksLikeJpeg,
+  validateBackupData,
   validateGarment,
   validateGarmentImage,
   validateGarmentImages,
@@ -243,5 +245,86 @@ describe('validateOccasion', () => {
     expect(validateOccasion(occasion)).toEqual({ ok: true, value: occasion });
     expect(validateOccasion({ ...occasion, id: 'x' }).ok).toBe(false);
     expect(validateOccasion({ name: 'Arbeit', min: 2, max: 4 }).ok).toBe(false);
+  });
+});
+
+describe('looksLikeJpeg', () => {
+  it('erkennt JPEG-Köpfe und lehnt anderes ab', () => {
+    expect(looksLikeJpeg(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe(true);
+    expect(looksLikeJpeg(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toBe(false);
+    expect(looksLikeJpeg(new Uint8Array([0xff, 0xd8]))).toBe(false);
+    expect(looksLikeJpeg(new Uint8Array())).toBe(false);
+  });
+});
+
+describe('validateBackupData', () => {
+  const garmentRecord = { ...garmentInput, id: ID, createdAt: NOW };
+  const entryRecord = { ...wearInput, id: OTHER_ID, createdAt: NOW };
+  const OCCASION_ID = '7a7a7a7a-1111-4222-8333-444455556666';
+  const occasionRecord = { id: OCCASION_ID, name: 'Arbeit', min: 2, max: 4 };
+  const backup = {
+    schemaVersion: 1,
+    exportedAt: NOW,
+    garments: [garmentRecord],
+    imageGarmentIds: [ID],
+    wearEntries: [entryRecord],
+    occasions: [occasionRecord],
+    lastOccasionId: OCCASION_ID,
+  };
+
+  it('nimmt ein vollständiges Backup an, mit und ohne gemerkten Anlass', () => {
+    expect(validateBackupData(backup)).toEqual({ ok: true, value: backup });
+    const without = { ...backup, lastOccasionId: undefined };
+    expect(validateBackupData(without)).toEqual({ ok: true, value: without });
+    expect(
+      validateBackupData({ ...backup, garments: [], imageGarmentIds: [], wearEntries: [] }).ok,
+    ).toBe(true);
+  });
+
+  it('nennt eine neuere Version eigens', () => {
+    expect(errorOf(validateBackupData({ ...backup, schemaVersion: 2 }))).toContain(
+      'neueren Version',
+    );
+    expect(errorOf(validateBackupData({ ...backup, schemaVersion: 0 }))).toContain('unbekannt');
+    expect(errorOf(validateBackupData({ ...backup, schemaVersion: '1' }))).toContain('unbekannt');
+  });
+
+  it.each([
+    ['kein Objekt', 'x'],
+    ['ein unbekanntes Feld', { ...backup, extra: 1 }],
+    ['fehlende Teile', { ...backup, garments: undefined }],
+    ['Teile als Text', { ...backup, garments: 'x' }],
+    ['ein ungültiges Teil', { ...backup, garments: [{ ...garmentRecord, category: 'x' }] }],
+    ['ein Teil mit unbekanntem Feld', { ...backup, garments: [{ ...garmentRecord, extra: 1 }] }],
+    [
+      'doppelte Teile',
+      { ...backup, garments: [garmentRecord, garmentRecord], imageGarmentIds: [] },
+    ],
+    ['Bilder zu einem unbekannten Teil', { ...backup, imageGarmentIds: [OTHER_ID] }],
+    ['doppelte Bilder', { ...backup, imageGarmentIds: [ID, ID] }],
+    ['Bilder mit ungültiger Kennung', { ...backup, imageGarmentIds: ['x'] }],
+    ['Bilder als Text', { ...backup, imageGarmentIds: 'x' }],
+    [
+      'einen ungültigen Eintrag',
+      { ...backup, wearEntries: [{ ...entryRecord, date: '2026-02-30' }] },
+    ],
+    ['doppelte Einträge', { ...backup, wearEntries: [entryRecord, entryRecord] }],
+    ['keinen Anlass', { ...backup, occasions: [], lastOccasionId: undefined }],
+    ['einen ungültigen Anlass', { ...backup, occasions: [{ ...occasionRecord, min: 5, max: 1 }] }],
+    ['doppelte Anlässe', { ...backup, occasions: [occasionRecord, occasionRecord] }],
+    ['einen unbekannten letzten Anlass', { ...backup, lastOccasionId: OTHER_ID }],
+    ['einen ungültigen letzten Anlass', { ...backup, lastOccasionId: 'x' }],
+    ['einen ungültigen Zeitpunkt', { ...backup, exportedAt: 'gestern' }],
+  ])('lehnt ab: %s', (_name, value) => {
+    expect(errorOf(validateBackupData(value))).toMatch(/^Backup: /);
+  });
+
+  it('nennt, der wievielte Datensatz falsch ist', () => {
+    const second = { ...garmentRecord, id: OTHER_ID, favorite: 'ja' };
+    const error = errorOf(
+      validateBackupData({ ...backup, garments: [garmentRecord, second], imageGarmentIds: [] }),
+    );
+    expect(error).toContain('Teil 2');
+    expect(error).toContain('favorite');
   });
 });

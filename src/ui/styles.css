@@ -810,3 +810,18 @@ button {
   font-size: 0.6875rem;
   color: var(--ink-soft);
 }
+
+/* Backup */
+.panel {
+  margin-bottom: 8px;
+}
+
+.panel__second {
+  display: block;
+  margin-top: 8px;
+}
+
+.notice .link {
+  flex: none;
+  white-space: nowrap;
+}

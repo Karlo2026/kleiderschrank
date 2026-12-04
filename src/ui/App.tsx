@@ -50,7 +50,13 @@ export function App() {
       <main className="app__main">
         {active.id === 'wardrobe' && <WardrobePage />}
         {active.id === 'settings' && <SettingsPage persistence={persistence} />}
-        {active.id === 'today' && <TodayPage />}
+        {active.id === 'today' && (
+          <TodayPage
+            onOpenSettings={() => {
+              setActiveId('settings');
+            }}
+          />
+        )}
         {active.id === 'stats' && <StatsPage />}
       </main>
       <nav className="tabbar" aria-label="Bereiche">

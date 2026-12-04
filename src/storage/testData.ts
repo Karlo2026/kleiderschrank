@@ -10,8 +10,15 @@ export const shirt: GarmentInput = {
   favorite: false,
 };
 
-export function jpeg(size = 10): Blob {
-  return new Blob([new Uint8Array(size)], { type: 'image/jpeg' });
+/** Ein Bild-Blob, dessen Bytes mit dem JPEG-Kopf beginnen und sonst `fill` enthalten. */
+export function jpegBytes(size: number, fill = 0): Uint8Array<ArrayBuffer> {
+  const bytes = new Uint8Array(size).fill(fill);
+  bytes.set([0xff, 0xd8, 0xff].slice(0, size));
+  return bytes;
+}
+
+export function jpeg(size = 10, fill = 0): Blob {
+  return new Blob([jpegBytes(size, fill)], { type: 'image/jpeg' });
 }
 
 export function images(): GarmentImages {
